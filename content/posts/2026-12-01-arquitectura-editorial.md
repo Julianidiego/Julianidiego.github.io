@@ -3,7 +3,7 @@ title: "Arquitectura Editorial y Sobriedad Digital"
 date: "2026-12-01"
 category: "Tecnología & Arquitectura"
 summary: "Una reflexión sobre el diseño de software desacoplado, la eliminación del ruido visual en la Web moderna y la construcción de interfaces centradas en la legibilidad estricta."
-slug: "arquitectura-editorial-y-sobriedad-digital"
+slug: "2026-12-01-arquitectura-editorial"
 ---
 
 ## La saturación del diseño contemporáneo

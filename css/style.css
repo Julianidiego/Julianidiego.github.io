@@ -268,6 +268,15 @@ a:focus-visible {
   font: inherit;
 }
 
+.essay-body p code,
+.essay-body li code,
+.essay-body blockquote code {
+  padding: 0.1em 0.25em;
+  background: var(--sidebar-background);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.9em;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;

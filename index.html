@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Ensayos y notas.">
+    <title>Ensayos | Cuaderno</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+    <aside class="sidebar" aria-label="Barra lateral">
+      <header class="site-header">
+        <a class="site-title" href="#contenido">Cuaderno</a>
+        <p>Ensayos y notas</p>
+      </header>
+
+      <nav aria-label="Navegación principal">
+        <ul class="site-nav">
+          <li><a href="#ensayos" aria-current="page">Ensayos</a></li>
+          <li><a href="#acerca">Acerca de</a></li>
+        </ul>
+      </nav>
+
+      <section class="about" id="acerca" aria-labelledby="about-title">
+        <h2 id="about-title">Acerca de</h2>
+        <p>Un espacio para reunir ensayos e ideas en proceso.</p>
+      </section>
+    </aside>
+
+    <main class="feed" id="contenido">
+      <header class="feed-header" id="ensayos">
+        <p class="eyebrow">Cuaderno / Lecturas</p>
+        <h1>Ensayos</h1>
+        <p class="feed-intro">Textos para leer con tiempo.</p>
+      </header>
+
+      <section class="essay-list" aria-labelledby="essay-list-title">
+        <h2 class="visually-hidden" id="essay-list-title">Todos los ensayos</h2>
+
+        <article class="essay">
+          <header>
+            <p class="essay-meta">Ensayo <span aria-hidden="true">·</span> Borrador</p>
+            <h2>Un título para este ensayo</h2>
+          </header>
+          <p class="essay-summary">
+            Aquí irá una breve introducción que presente la idea central del texto.
+          </p>
+        </article>
+      </section>
+    </main>
+  </body>
+</html>

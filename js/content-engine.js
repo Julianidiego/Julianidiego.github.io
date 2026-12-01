@@ -355,7 +355,7 @@ function renderMarkdownBody(markdown, container, document) {
   function flushParagraph() {
     if (paragraph.length > 0) {
       const element = document.createElement("p");
-      element.textContent = paragraph.join(" ");
+      appendInlineMarkdown(paragraph.join(" "), element, document);
       container.append(element);
       paragraph = [];
     }
@@ -368,7 +368,7 @@ function renderMarkdownBody(markdown, container, document) {
     if (quoteLines.length > 0) {
       const quote = document.createElement("blockquote");
       const text = document.createElement("p");
-      text.textContent = quoteLines.join(" ");
+      appendInlineMarkdown(quoteLines.join(" "), text, document);
       quote.append(text);
       container.append(quote);
       quoteLines = [];
@@ -411,7 +411,7 @@ function renderMarkdownBody(markdown, container, document) {
       const heading = document.createElement(
         `h${Math.min(6, headingMatch[1].length + 2)}`,
       );
-      heading.textContent = headingMatch[2];
+      appendInlineMarkdown(headingMatch[2], heading, document);
       container.append(heading);
       continue;
     }
@@ -434,7 +434,7 @@ function renderMarkdownBody(markdown, container, document) {
         container.append(list);
       }
       const item = document.createElement("li");
-      item.textContent = listMatch[3];
+      appendInlineMarkdown(listMatch[3], item, document);
       list.append(item);
       continue;
     }
@@ -452,6 +452,53 @@ function renderMarkdownBody(markdown, container, document) {
     code.textContent = codeLines.join("\n");
     pre.append(code);
     container.append(pre);
+  }
+}
+
+/**
+ * Renders a safe subset of inline Markdown without parsing HTML.
+ *
+ * @param {string} source
+ * @param {HTMLElement} container
+ * @param {Document} document
+ * @returns {void}
+ */
+function appendInlineMarkdown(source, container, document) {
+  const pattern = /(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g;
+  let previousIndex = 0;
+  let match = pattern.exec(source);
+
+  if (!match) {
+    container.textContent = source;
+    return;
+  }
+
+  while (match) {
+    appendInlineText(source.slice(previousIndex, match.index), container, document);
+    const token = match[0];
+    const element = document.createElement(
+      token.startsWith("**") ? "strong" : token.startsWith("*") ? "em" : "code",
+    );
+    const delimiterLength = token.startsWith("**") ? 2 : 1;
+    element.textContent = token.slice(delimiterLength, -delimiterLength);
+    container.append(element);
+    previousIndex = match.index + token.length;
+    match = pattern.exec(source);
+  }
+  appendInlineText(source.slice(previousIndex), container, document);
+}
+
+/**
+ * @param {string} text
+ * @param {HTMLElement} container
+ * @param {Document} document
+ * @returns {void}
+ */
+function appendInlineText(text, container, document) {
+  if (text !== "") {
+    const span = document.createElement("span");
+    span.textContent = text;
+    container.append(span);
   }
 }
 

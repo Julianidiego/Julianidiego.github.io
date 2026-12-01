@@ -49,6 +49,22 @@ test("el artículo de prueba cumple el esquema publicado", async () => {
   assert.equal(post.category, "Ensayo");
 });
 
+test("la reflexión editorial cumple el esquema publicado", async () => {
+  const source = await readFile(
+    new URL(
+      "../content/posts/arquitectura-editorial-y-sobriedad-digital.md",
+      import.meta.url,
+    ),
+    "utf8",
+  );
+  const post = parsePost(source);
+
+  assert.equal(post.title, "Arquitectura Editorial y Sobriedad Digital");
+  assert.equal(post.date, "2026-12-01");
+  assert.equal(post.category, "Tecnología & Arquitectura");
+  assert.equal(post.slug, "arquitectura-editorial-y-sobriedad-digital");
+});
+
 test("estimateReadingTime cuenta palabras Unicode y redondea a minutos", () => {
   assert.equal(estimateReadingTime(""), 1);
   assert.equal(estimateReadingTime("á ".repeat(199)), 1);
@@ -224,6 +240,32 @@ test("renderPosts crea bloques semánticos para títulos, listas, citas y códig
   assert.ok(findByTag(article, "UL"));
   assert.ok(findByTag(article, "OL"));
   assert.equal(findByTag(article, "PRE")?.children[0].textContent, "const value = 1;");
+});
+
+test("renderPosts interpreta énfasis en línea sin inyectar HTML", async () => {
+  const document = new FakeDocument();
+  const container = new FakeElement("div", document);
+  const statusElement = new FakeElement("p", document);
+  const source = VALID_POST.replace(
+    "Contenido <script>alert(\"x\")</script> & caracteres Unicode: ñ.",
+    "Texto **en negrita**, *en cursiva* y `en código`.",
+  );
+  const fetchImpl = async () => ({
+    ok: true,
+    status: 200,
+    text: async () => source,
+  });
+
+  await renderPosts(["articulo-prueba"], container, statusElement, {
+    baseUrl: new URL("https://example.test/content/posts/"),
+    fetchImpl,
+  });
+
+  const article = container.children[0];
+  assert.equal(findByTag(article, "STRONG")?.textContent, "en negrita");
+  assert.equal(findByTag(article, "EM")?.textContent, "en cursiva");
+  assert.equal(findByTag(article, "CODE")?.textContent, "en código");
+  assert.equal(findByTag(article, "SCRIPT"), undefined);
 });
 
 test("los artículos son tabulables en orden y muestran foco visible", async () => {

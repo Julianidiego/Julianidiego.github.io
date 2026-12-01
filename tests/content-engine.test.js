@@ -52,7 +52,7 @@ test("el artículo de prueba cumple el esquema publicado", async () => {
 test("la reflexión editorial cumple el esquema publicado", async () => {
   const source = await readFile(
     new URL(
-      "../content/posts/arquitectura-editorial-y-sobriedad-digital.md",
+      "../content/posts/2026-12-01-arquitectura-editorial.md",
       import.meta.url,
     ),
     "utf8",
@@ -62,7 +62,41 @@ test("la reflexión editorial cumple el esquema publicado", async () => {
   assert.equal(post.title, "Arquitectura Editorial y Sobriedad Digital");
   assert.equal(post.date, "2026-12-01");
   assert.equal(post.category, "Tecnología & Arquitectura");
-  assert.equal(post.slug, "arquitectura-editorial-y-sobriedad-digital");
+  assert.equal(post.slug, "2026-12-01-arquitectura-editorial");
+});
+
+test("el ensayo fechado renderiza fecha, categoría y tiempo estimado", async () => {
+  const source = await readFile(
+    new URL(
+      "../content/posts/2026-12-01-arquitectura-editorial.md",
+      import.meta.url,
+    ),
+    "utf8",
+  );
+  const document = new FakeDocument();
+  const container = new FakeElement("div", document);
+  const statusElement = new FakeElement("p", document);
+  const fetchImpl = async () => ({
+    ok: true,
+    status: 200,
+    text: async () => source,
+  });
+
+  await renderPosts(
+    ["2026-12-01-arquitectura-editorial"],
+    container,
+    statusElement,
+    {
+      baseUrl: new URL("https://example.test/content/posts/"),
+      fetchImpl,
+    },
+  );
+
+  const metadata = container.children[0].children[0].children[0];
+  assert.equal(metadata.children[0].textContent, "Tecnología & Arquitectura");
+  assert.equal(metadata.children[2].dateTime, "2026-12-01");
+  assert.equal(metadata.children[2].textContent, "2026-12-01");
+  assert.equal(metadata.children[4].textContent, "1 min de lectura");
 });
 
 test("estimateReadingTime cuenta palabras Unicode y redondea a minutos", () => {

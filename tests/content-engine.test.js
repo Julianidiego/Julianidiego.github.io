@@ -6,6 +6,7 @@ import test from "node:test";
 
 import {
   loadPost,
+  estimateReadingTime,
   observeWebVitals,
   parsePost,
   renderPosts,
@@ -46,6 +47,12 @@ test("el artículo de prueba cumple el esquema publicado", async () => {
 
   assert.equal(post.slug, "primer-articulo-de-prueba");
   assert.equal(post.category, "Ensayo");
+});
+
+test("estimateReadingTime cuenta palabras Unicode y redondea a minutos", () => {
+  assert.equal(estimateReadingTime(""), 1);
+  assert.equal(estimateReadingTime("á ".repeat(199)), 1);
+  assert.equal(estimateReadingTime(`${"palabra ".repeat(200)}fin`), 2);
 });
 
 test("loadPost resuelve el archivo desde content/posts/", async () => {
@@ -172,10 +179,86 @@ test("renderPosts anuncia estados y trata el cuerpo como texto, no como HTML", a
 
   const article = container.children[0];
   assert.equal(article.tagName, "ARTICLE");
+  assert.equal(article.tabIndex, 0);
+  assert.equal(article.getAttribute("aria-labelledby"), "articulo-prueba-title");
   const renderedText = collectText(article);
   assert.match(renderedText, /<script>alert\("x"\)<\/script>/);
   assert.equal(findByTag(article, "SCRIPT"), undefined);
   assert.equal(findByTag(article, "H3")?.textContent, "Texto especial");
+  assert.equal(findByTag(article, "SPAN")?.textContent, "Ensayo");
+  assert.match(renderedText, /1 min de lectura/);
+});
+
+test("renderPosts crea bloques semánticos para títulos, listas, citas y código", async () => {
+  const document = new FakeDocument();
+  const container = new FakeElement("div", document);
+  const statusElement = new FakeElement("p", document);
+  const source = VALID_POST.replace(
+    "Contenido <script>alert(\"x\")</script> & caracteres Unicode: ñ.",
+    [
+      "Contenido.",
+      "",
+      "> Una cita",
+      "",
+      "- Primer elemento",
+      "1. Segundo elemento",
+      "",
+      "```js",
+      "const value = 1;",
+      "```",
+    ].join("\n"),
+  );
+  const fetchImpl = async () => ({
+    ok: true,
+    status: 200,
+    text: async () => source,
+  });
+
+  await renderPosts(["articulo-prueba"], container, statusElement, {
+    baseUrl: new URL("https://example.test/content/posts/"),
+    fetchImpl,
+  });
+
+  const article = container.children[0];
+  assert.ok(findByTag(article, "BLOCKQUOTE"));
+  assert.ok(findByTag(article, "UL"));
+  assert.ok(findByTag(article, "OL"));
+  assert.equal(findByTag(article, "PRE")?.children[0].textContent, "const value = 1;");
+});
+
+test("los artículos son tabulables en orden y muestran foco visible", async () => {
+  const document = new FakeDocument();
+  const container = new FakeElement("div", document);
+  const statusElement = new FakeElement("p", document);
+  const fetchImpl = async (url) => {
+    const slug = url.pathname.endsWith("/primero.md")
+      ? "primero"
+      : "segundo-articulo";
+    return {
+      ok: true,
+      status: 200,
+      text: async () =>
+        VALID_POST.replace(
+          'slug: "articulo-prueba"',
+          `slug: "${slug}"`,
+        ),
+    };
+  };
+
+  await renderPosts(
+    ["primero", "segundo-articulo"],
+    container,
+    statusElement,
+    { baseUrl: new URL("https://example.test/content/posts/"), fetchImpl },
+  );
+
+  assert.deepEqual(container.children.map((article) => article.tabIndex), [0, 0]);
+  assert.deepEqual(container.children.map((article) => article.id), ["primero", "segundo-articulo"]);
+  const stylesheet = await readFile(
+    new URL("../css/style.css", import.meta.url),
+    "utf8",
+  );
+  assert.match(stylesheet, /\.essay:focus-visible\s*\{[^}]*outline:/s);
 });
 
 test("renderPosts expone el estado de carga mientras espera la respuesta", async () => {
@@ -309,6 +392,7 @@ class FakeElement {
     this.className = "";
     this.id = "";
     this.dateTime = "";
+    this.tabIndex = -1;
   }
 
   /**

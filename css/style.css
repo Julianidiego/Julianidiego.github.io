@@ -1,15 +1,16 @@
 :root {
   color-scheme: light;
-  font-family: system-ui, sans-serif;
-  color: #1b1a18;
-  background: #faf9f6;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #222222;
+  background: #f9f8f6;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   --sidebar-width: 17rem;
-  --sidebar-background: #eeece6;
-  --muted-color: #49443d;
-  --rule-color: #c7c2b8;
+  --sidebar-background: #f0efeb;
+  --muted-color: #454545;
+  --rule-color: #d0cec8;
+  --focus-color: #222222;
 }
 
 * {
@@ -27,7 +28,7 @@ body {
 }
 
 a {
-  color: #302316;
+  color: inherit;
   text-decoration-thickness: 0.08em;
   text-underline-offset: 0.2em;
 }
@@ -37,7 +38,7 @@ a:hover {
 }
 
 a:focus-visible {
-  outline: 0.2rem solid #302316;
+  outline: 0.2rem solid var(--focus-color);
   outline-offset: 0.25rem;
 }
 
@@ -48,7 +49,9 @@ a:focus-visible {
   left: 0.75rem;
   padding: 0.5rem 0.75rem;
   transform: translateY(-200%);
-  background: #fff;
+  border: 1px solid var(--focus-color);
+  background: #f9f8f6;
+  color: #222222;
 }
 
 .skip-link:focus {
@@ -118,7 +121,7 @@ a:focus-visible {
 }
 
 .feed-header,
-.essay-list {
+.feed > section {
   max-width: 58rem;
   margin-inline: auto;
 }
@@ -132,13 +135,15 @@ a:focus-visible {
 .essay-meta {
   margin: 0;
   color: var(--muted-color);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-size: 0.875rem;
   font-weight: 600;
   letter-spacing: 0.04em;
 }
 
 .feed-header h1,
-.essay h2 {
+.essay h2,
+.feed > section:not(.essay-list) h2 {
   font-family: Georgia, "Times New Roman", serif;
   font-weight: 400;
 }
@@ -154,6 +159,22 @@ a:focus-visible {
   font-size: 1.125rem;
 }
 
+.feed > section:not(.essay-list) {
+  padding: 2rem 0;
+  border-bottom: 1px solid var(--rule-color);
+}
+
+.feed > section:not(.essay-list) h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.5rem;
+  line-height: 1.25;
+}
+
+.feed > section:not(.essay-list) p {
+  margin: 0;
+  color: var(--muted-color);
+}
+
 .essay-list {
   padding-top: 0.5rem;
 }
@@ -161,6 +182,11 @@ a:focus-visible {
 .essay {
   padding: 2rem 0;
   border-bottom: 1px solid var(--rule-color);
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.essay > * {
+  max-width: 42rem;
 }
 
 .essay h2 {
@@ -169,10 +195,13 @@ a:focus-visible {
   line-height: 1.25;
 }
 
+.essay-meta {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
 .essay-summary {
   max-width: 42rem;
   margin: 1rem 0 0;
-  font-family: Georgia, "Times New Roman", serif;
   font-size: 1.125rem;
 }
 

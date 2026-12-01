@@ -185,6 +185,11 @@ a:focus-visible {
   font-family: Georgia, "Times New Roman", serif;
 }
 
+.essay:focus-visible {
+  outline: 0.2rem solid var(--focus-color);
+  outline-offset: 0.4rem;
+}
+
 .essay > * {
   max-width: 42rem;
 }
@@ -203,6 +208,64 @@ a:focus-visible {
   max-width: 42rem;
   margin: 1rem 0 0;
   font-size: 1.125rem;
+}
+
+.essay-body {
+  max-width: 42rem;
+  margin-top: 1.5rem;
+}
+
+.essay-body h3,
+.essay-body h4,
+.essay-body h5,
+.essay-body h6 {
+  margin: 1.75rem 0 0.5rem;
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+.essay-body p,
+.essay-body ul,
+.essay-body ol,
+.essay-body blockquote,
+.essay-body pre {
+  margin: 0 0 1rem;
+}
+
+.essay-body ul,
+.essay-body ol {
+  padding-left: 1.5rem;
+}
+
+.essay-body li + li {
+  margin-top: 0.35rem;
+}
+
+.essay-body blockquote {
+  margin-left: 0;
+  padding-left: 1rem;
+  border-left: 0.2rem solid var(--rule-color);
+  color: var(--muted-color);
+}
+
+.essay-body blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+.essay-body pre {
+  overflow-x: auto;
+  padding: 1rem;
+  background: var(--sidebar-background);
+  color: #222222;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  tab-size: 2;
+}
+
+.essay-body pre code {
+  font: inherit;
 }
 
 .visually-hidden {

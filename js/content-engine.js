@@ -268,6 +268,17 @@ export async function renderPosts(slugs, container, statusElement, options = {})
 }
 
 /**
+ * Estimates reading time at 200 words per minute, with a one-minute minimum.
+ *
+ * @param {string} content
+ * @returns {number}
+ */
+export function estimateReadingTime(content) {
+  const words = content.match(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu) ?? [];
+  return Math.max(1, Math.ceil(words.length / 200));
+}
+
+/**
  * Creates an article node without interpreting Markdown as HTML.
  *
  * @param {Post} post
@@ -278,8 +289,14 @@ function renderPost(post, document) {
   const article = document.createElement("article");
   article.className = "essay";
   article.id = post.slug;
+  article.tabIndex = 0;
 
   const header = document.createElement("header");
+  const title = document.createElement("h2");
+  title.id = `${post.slug}-title`;
+  title.textContent = post.title;
+  article.setAttribute("aria-labelledby", title.id);
+
   const metadata = document.createElement("p");
   metadata.className = "essay-meta";
 
@@ -288,13 +305,16 @@ function renderPost(post, document) {
   const separator = document.createElement("span");
   separator.setAttribute("aria-hidden", "true");
   separator.textContent = " · ";
+  const readingSeparator = document.createElement("span");
+  readingSeparator.setAttribute("aria-hidden", "true");
+  readingSeparator.textContent = " · ";
   const date = document.createElement("time");
   date.dateTime = post.date;
   date.textContent = post.date;
+  const readingTime = document.createElement("span");
+  readingTime.textContent = `${estimateReadingTime(post.content)} min de lectura`;
 
-  metadata.append(category, separator, date);
-  const title = document.createElement("h2");
-  title.textContent = post.title;
+  metadata.append(category, separator, date, readingSeparator, readingTime);
   header.append(metadata, title);
 
   const summary = document.createElement("p");
@@ -322,10 +342,12 @@ function renderPost(post, document) {
 function renderMarkdownBody(markdown, container, document) {
   /** @type {string[]} */
   let paragraph = [];
-  /** @type {HTMLUListElement | null} */
+  /** @type {HTMLElement | null} */
   let list = null;
   /** @type {string[] | null} */
   let codeLines = null;
+  /** @type {string[]} */
+  let quoteLines = [];
 
   /**
    * @returns {void}
@@ -339,9 +361,24 @@ function renderMarkdownBody(markdown, container, document) {
     }
   }
 
+  /**
+   * @returns {void}
+   */
+  function flushQuote() {
+    if (quoteLines.length > 0) {
+      const quote = document.createElement("blockquote");
+      const text = document.createElement("p");
+      text.textContent = quoteLines.join(" ");
+      quote.append(text);
+      container.append(quote);
+      quoteLines = [];
+    }
+  }
+
   for (const line of markdown.split("\n")) {
     if (line.startsWith("```")) {
       flushParagraph();
+      flushQuote();
       list = null;
       if (codeLines === null) {
         codeLines = [];
@@ -361,6 +398,7 @@ function renderMarkdownBody(markdown, container, document) {
     }
     if (line.trim() === "") {
       flushParagraph();
+      flushQuote();
       list = null;
       continue;
     }
@@ -368,6 +406,7 @@ function renderMarkdownBody(markdown, container, document) {
     const headingMatch = /^(#{1,6})\s+(.+)$/.exec(line);
     if (headingMatch) {
       flushParagraph();
+      flushQuote();
       list = null;
       const heading = document.createElement(
         `h${Math.min(6, headingMatch[1].length + 2)}`,
@@ -377,23 +416,35 @@ function renderMarkdownBody(markdown, container, document) {
       continue;
     }
 
-    const listMatch = /^\s*[-*+]\s+(.+)$/.exec(line);
+    const quoteMatch = /^\s*>\s?(.*)$/.exec(line);
+    if (quoteMatch) {
+      flushParagraph();
+      list = null;
+      quoteLines.push(quoteMatch[1]);
+      continue;
+    }
+
+    const listMatch = /^\s*(?:([-*+])|(\d+)\.)\s+(.+)$/.exec(line);
     if (listMatch) {
       flushParagraph();
-      if (list === null) {
-        list = document.createElement("ul");
+      flushQuote();
+      const listTag = listMatch[2] ? "OL" : "UL";
+      if (list === null || list.tagName !== listTag) {
+        list = document.createElement(listTag.toLowerCase());
         container.append(list);
       }
       const item = document.createElement("li");
-      item.textContent = listMatch[1];
+      item.textContent = listMatch[3];
       list.append(item);
       continue;
     }
 
+    flushQuote();
     list = null;
     paragraph.push(line.trim());
   }
   flushParagraph();
+  flushQuote();
 
   if (codeLines !== null) {
     const pre = document.createElement("pre");

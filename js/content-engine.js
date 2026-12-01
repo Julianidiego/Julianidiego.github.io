@@ -1,0 +1,528 @@
+// @ts-check
+
+/**
+ * @typedef {object} Post
+ * @property {string} title
+ * @property {string} date
+ * @property {string} category
+ * @property {string} summary
+ * @property {string} slug
+ * @property {string} content
+ */
+
+/**
+ * @typedef {object} PostOptions
+ * @property {URL} [baseUrl]
+ * @property {(url: URL) => Promise<{ok: boolean, status: number, text: () => Promise<string>}>} [fetchImpl]
+ * @property {HTMLElement} [statusElement]
+ */
+
+/**
+ * @typedef {"FCP" | "CLS"} WebVitalName
+ */
+
+/**
+ * @typedef {PerformanceEntry & {value: number, hadRecentInput: boolean}} LayoutShiftEntry
+ */
+
+/**
+ * @typedef {object} WebVital
+ * @property {WebVitalName} name
+ * @property {number} value
+ */
+
+/**
+ * @typedef {object} WebVitalOptions
+ * @property {(metric: WebVital) => void} [onMetric]
+ * @property {typeof PerformanceObserver} [Observer]
+ */
+
+const REQUIRED_FIELDS = ["title", "date", "category", "summary", "slug"];
+const DEFAULT_POSTS_URL = new URL("../content/posts/", import.meta.url);
+
+/**
+ * Parses a deliberately strict YAML frontmatter subset and the Markdown body.
+ *
+ * @param {string} source
+ * @returns {Post}
+ */
+export function parsePost(source) {
+  if (typeof source !== "string") {
+    throw new TypeError("El contenido del artículo debe ser texto.");
+  }
+
+  const normalizedSource = source.replace(/\r\n?/g, "\n");
+  const match = /^---\n([\s\S]*?)\n---(?:\n|$)([\s\S]*)$/.exec(
+    normalizedSource,
+  );
+  if (!match) {
+    throw new Error("Frontmatter YAML ausente o delimitadores malformados.");
+  }
+
+  /** @type {Record<string, string>} */
+  const metadata = {};
+  const lines = match[1].split("\n");
+
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index];
+    if (line.trim() === "" || line.trimStart().startsWith("#")) {
+      continue;
+    }
+
+    const fieldMatch = /^([a-z][a-z0-9_-]*):[ \t]*(.*)$/.exec(line);
+    if (!fieldMatch) {
+      throw new Error(`Línea YAML malformada en frontmatter: ${index + 1}.`);
+    }
+
+    const [, field, rawValue] = fieldMatch;
+    if (!REQUIRED_FIELDS.includes(field)) {
+      throw new Error(`Campo YAML no permitido: ${field}.`);
+    }
+    if (Object.hasOwn(metadata, field)) {
+      throw new Error(`Campo YAML duplicado: ${field}.`);
+    }
+    metadata[field] = parseYamlString(rawValue, field);
+  }
+
+  for (const field of REQUIRED_FIELDS) {
+    if (!Object.hasOwn(metadata, field)) {
+      throw new Error(`Falta el campo YAML obligatorio: ${field}.`);
+    }
+  }
+
+  if (!isValidDate(metadata.date)) {
+    throw new Error("El campo date debe ser una fecha válida con formato YYYY-MM-DD.");
+  }
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(metadata.slug)) {
+    throw new Error("El campo slug solo puede contener minúsculas, números y guiones.");
+  }
+
+  return {
+    title: metadata.title,
+    date: metadata.date,
+    category: metadata.category,
+    summary: metadata.summary,
+    slug: metadata.slug,
+    content: match[2].trim(),
+  };
+}
+
+/**
+ * Parses a scalar string using quoted YAML strings or unambiguous plain strings.
+ *
+ * @param {string} rawValue
+ * @param {string} field
+ * @returns {string}
+ */
+function parseYamlString(rawValue, field) {
+  if (rawValue.length === 0 || rawValue !== rawValue.trim()) {
+    throw new Error(`El campo ${field} debe tener un valor escalar no vacío.`);
+  }
+
+  /** @type {unknown} */
+  let value;
+  if (rawValue.startsWith('"')) {
+    try {
+      value = JSON.parse(rawValue);
+    } catch {
+      throw new Error(`Cadena YAML entre comillas dobles malformada: ${field}.`);
+    }
+    if (typeof value !== "string") {
+      throw new Error(`El campo ${field} debe ser una cadena YAML.`);
+    }
+  } else if (rawValue.startsWith("'")) {
+    if (!/^'(?:[^']|'')*'$/.test(rawValue)) {
+      throw new Error(`Cadena YAML entre comillas simples malformada: ${field}.`);
+    }
+    value = rawValue.slice(1, -1).replace(/''/g, "'");
+  } else {
+    if (
+      /^[\[\]{}#&*!|>@`"%']|:\s|\s#/.test(rawValue) ||
+      /^(?:~|null|true|false|[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?)$/i.test(
+        rawValue,
+      )
+    ) {
+      throw new Error(`Cadena YAML simple ambigua: ${field}.`);
+    }
+    value = rawValue;
+  }
+
+  if (value.length === 0) {
+    throw new Error(`El campo ${field} no puede estar vacío.`);
+  }
+  return value;
+}
+
+/**
+ * @param {string} value
+ * @returns {boolean}
+ */
+function isValidDate(value) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) {
+    return false;
+  }
+
+  const [, yearText, monthText, dayText] = match;
+  const year = Number(yearText);
+  const month = Number(monthText);
+  const day = Number(dayText);
+  const date = new Date(0);
+  date.setUTCHours(0, 0, 0, 0);
+  date.setUTCFullYear(year, month - 1, day);
+  return (
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day
+  );
+}
+
+/**
+ * Loads and validates one Markdown post.
+ *
+ * @param {string} slug
+ * @param {PostOptions} [options]
+ * @returns {Promise<Post>}
+ */
+export async function loadPost(slug, options = {}) {
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+    throw new Error("Slug de artículo no válido.");
+  }
+
+  const statusElement = options.statusElement;
+  announce(statusElement, "Cargando artículo.");
+
+  const fetchImpl = options.fetchImpl ?? globalThis.fetch;
+  if (typeof fetchImpl !== "function") {
+    announce(statusElement, "No se pudo cargar el artículo en este entorno.");
+    throw new Error("La API fetch no está disponible en este entorno.");
+  }
+
+  const baseUrl = options.baseUrl ?? DEFAULT_POSTS_URL;
+  /** @type {Response} */
+  let response;
+  try {
+    response = await fetchImpl(new URL(`${slug}.md`, baseUrl));
+  } catch (error) {
+    announce(statusElement, "No se pudo conectar para cargar el artículo.");
+    throw error;
+  }
+  if (!response.ok) {
+    const message = `No se pudo cargar el artículo (${response.status}).`;
+    announce(statusElement, message);
+    throw new Error(message);
+  }
+
+  try {
+    const post = parsePost(await response.text());
+    if (post.slug !== slug) {
+      throw new Error("El slug del frontmatter no coincide con el archivo.");
+    }
+    announce(statusElement, `Artículo cargado: ${post.title}.`);
+    return post;
+  } catch (error) {
+    announce(statusElement, "No se pudo leer el artículo: los metadatos no son válidos.");
+    throw error;
+  }
+}
+
+/**
+ * Loads posts and replaces the target container with safely rendered articles.
+ *
+ * @param {string[]} slugs
+ * @param {HTMLElement} container
+ * @param {HTMLElement} statusElement
+ * @param {PostOptions} [options]
+ * @returns {Promise<Post[]>}
+ */
+export async function renderPosts(slugs, container, statusElement, options = {}) {
+  if (!Array.isArray(slugs) || slugs.length === 0) {
+    throw new Error("Se requiere al menos un slug de artículo.");
+  }
+  statusElement.setAttribute("aria-live", "polite");
+  statusElement.setAttribute("aria-atomic", "true");
+  statusElement.setAttribute("role", "status");
+  container.setAttribute("aria-busy", "true");
+  announce(statusElement, `Cargando ${slugs.length} artículos.`);
+
+  try {
+    const posts = await Promise.all(
+      slugs.map((slug) =>
+        loadPost(slug, { ...options, statusElement: undefined }),
+      ),
+    );
+    const document = container.ownerDocument;
+    const fragment = document.createDocumentFragment();
+    for (const post of posts) {
+      fragment.append(renderPost(post, document));
+    }
+    container.replaceChildren(fragment);
+    container.setAttribute("aria-busy", "false");
+    announce(statusElement, `Se cargaron ${posts.length} artículos.`);
+    return posts;
+  } catch (error) {
+    container.setAttribute("aria-busy", "false");
+    announce(statusElement, "No se pudieron cargar los artículos. Inténtalo más tarde.");
+    throw error;
+  }
+}
+
+/**
+ * Creates an article node without interpreting Markdown as HTML.
+ *
+ * @param {Post} post
+ * @param {Document} document
+ * @returns {HTMLElement}
+ */
+function renderPost(post, document) {
+  const article = document.createElement("article");
+  article.className = "essay";
+  article.id = post.slug;
+
+  const header = document.createElement("header");
+  const metadata = document.createElement("p");
+  metadata.className = "essay-meta";
+
+  const category = document.createElement("span");
+  category.textContent = post.category;
+  const separator = document.createElement("span");
+  separator.setAttribute("aria-hidden", "true");
+  separator.textContent = " · ";
+  const date = document.createElement("time");
+  date.dateTime = post.date;
+  date.textContent = post.date;
+
+  metadata.append(category, separator, date);
+  const title = document.createElement("h2");
+  title.textContent = post.title;
+  header.append(metadata, title);
+
+  const summary = document.createElement("p");
+  summary.className = "essay-summary";
+  summary.textContent = post.summary;
+  article.append(header, summary);
+
+  if (post.content !== "") {
+    const body = document.createElement("div");
+    body.className = "essay-body";
+    renderMarkdownBody(post.content, body, document);
+    article.append(body);
+  }
+  return article;
+}
+
+/**
+ * Renders Markdown block structure as text-only DOM nodes.
+ *
+ * @param {string} markdown
+ * @param {HTMLElement} container
+ * @param {Document} document
+ * @returns {void}
+ */
+function renderMarkdownBody(markdown, container, document) {
+  /** @type {string[]} */
+  let paragraph = [];
+  /** @type {HTMLUListElement | null} */
+  let list = null;
+  /** @type {string[] | null} */
+  let codeLines = null;
+
+  /**
+   * @returns {void}
+   */
+  function flushParagraph() {
+    if (paragraph.length > 0) {
+      const element = document.createElement("p");
+      element.textContent = paragraph.join(" ");
+      container.append(element);
+      paragraph = [];
+    }
+  }
+
+  for (const line of markdown.split("\n")) {
+    if (line.startsWith("```")) {
+      flushParagraph();
+      list = null;
+      if (codeLines === null) {
+        codeLines = [];
+      } else {
+        const pre = document.createElement("pre");
+        const code = document.createElement("code");
+        code.textContent = codeLines.join("\n");
+        pre.append(code);
+        container.append(pre);
+        codeLines = null;
+      }
+      continue;
+    }
+    if (codeLines !== null) {
+      codeLines.push(line);
+      continue;
+    }
+    if (line.trim() === "") {
+      flushParagraph();
+      list = null;
+      continue;
+    }
+
+    const headingMatch = /^(#{1,6})\s+(.+)$/.exec(line);
+    if (headingMatch) {
+      flushParagraph();
+      list = null;
+      const heading = document.createElement(
+        `h${Math.min(6, headingMatch[1].length + 2)}`,
+      );
+      heading.textContent = headingMatch[2];
+      container.append(heading);
+      continue;
+    }
+
+    const listMatch = /^\s*[-*+]\s+(.+)$/.exec(line);
+    if (listMatch) {
+      flushParagraph();
+      if (list === null) {
+        list = document.createElement("ul");
+        container.append(list);
+      }
+      const item = document.createElement("li");
+      item.textContent = listMatch[1];
+      list.append(item);
+      continue;
+    }
+
+    list = null;
+    paragraph.push(line.trim());
+  }
+  flushParagraph();
+
+  if (codeLines !== null) {
+    const pre = document.createElement("pre");
+    const code = document.createElement("code");
+    code.textContent = codeLines.join("\n");
+    pre.append(code);
+    container.append(pre);
+  }
+}
+
+/**
+ * Updates a polite live region when one is available.
+ *
+ * @param {HTMLElement | undefined} element
+ * @param {string} message
+ * @returns {void}
+ */
+function announce(element, message) {
+  if (element) {
+    element.textContent = message;
+  }
+}
+
+/**
+ * Observes First Contentful Paint and Cumulative Layout Shift.
+ *
+ * @param {WebVitalOptions} [options]
+ * @returns {() => void} Stops active observers.
+ */
+export function observeWebVitals(options = {}) {
+  const Observer = options.Observer ?? globalThis.PerformanceObserver;
+  if (typeof Observer !== "function") {
+    return () => {};
+  }
+
+  const onMetric =
+    options.onMetric ??
+    ((metric) => {
+      console.info(`[web-vitals] ${metric.name}: ${metric.value}`);
+    });
+  /** @type {PerformanceObserver[]} */
+  const observers = [];
+
+  try {
+    const paintObserver = new Observer((list) => {
+      for (const entry of list.getEntries()) {
+        if (entry.name === "first-contentful-paint") {
+          onMetric({ name: "FCP", value: entry.startTime });
+          paintObserver.disconnect();
+        }
+      }
+    });
+    paintObserver.observe({ type: "paint", buffered: true });
+    observers.push(paintObserver);
+  } catch {
+    // This browser does not support observing paint entries.
+  }
+
+  /** @type {number} */
+  let sessionValue = 0;
+  /** @type {number} */
+  let sessionStart = 0;
+  /** @type {number} */
+  let previousShift = 0;
+
+  try {
+    const layoutObserver = new Observer((list) => {
+      for (const entry of list.getEntries()) {
+        const shift = /** @type {LayoutShiftEntry} */ (entry);
+        if (shift.hadRecentInput) {
+          continue;
+        }
+        if (
+          sessionValue === 0 ||
+          shift.startTime - previousShift >= 1000 ||
+          shift.startTime - sessionStart >= 5000
+        ) {
+          sessionStart = shift.startTime;
+          sessionValue = shift.value;
+        } else {
+          sessionValue += shift.value;
+        }
+        previousShift = shift.startTime;
+        onMetric({ name: "CLS", value: sessionValue });
+      }
+    });
+    layoutObserver.observe({ type: "layout-shift", buffered: true });
+    observers.push(layoutObserver);
+  } catch {
+    // This browser does not support observing layout-shift entries.
+  }
+
+  return () => {
+    for (const observer of observers) {
+      observer.disconnect();
+    }
+  };
+}
+
+/**
+ * Boots the feed when its data attributes are present in the document.
+ *
+ * @returns {void}
+ */
+function initializeContentEngine() {
+  const listing = document.querySelector("[data-content-posts]");
+  const statusElement = document.querySelector("[data-content-status]");
+  if (!(listing instanceof HTMLElement) || !(statusElement instanceof HTMLElement)) {
+    return;
+  }
+
+  const slugs = (listing.dataset.contentPosts ?? "")
+    .split(",")
+    .map((slug) => slug.trim())
+    .filter((slug) => slug !== "");
+  if (slugs.length > 0) {
+    void renderPosts(slugs, listing, statusElement).catch((error) => {
+      console.error("Error al inicializar el feed de artículos:", error);
+    });
+  }
+}
+
+if (typeof document !== "undefined") {
+  observeWebVitals();
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initializeContentEngine, {
+      once: true,
+    });
+  } else {
+    initializeContentEngine();
+  }
+}

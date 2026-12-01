@@ -54,25 +54,21 @@
       </section>
 
       <section
-        class="essay-list"
         id="notas"
         aria-labelledby="essay-list-title"
       >
         <h2 class="visually-hidden" id="essay-list-title">Ensayos y notas</h2>
-
-        <article class="essay" id="ensayo-en-preparacion">
-          <header>
-            <p class="essay-meta">
-              <span>Ensayo</span>
-              <span aria-hidden="true">·</span>
-              <span>Borrador</span>
-            </p>
-            <h2>Un título para este ensayo</h2>
-          </header>
-          <p class="essay-summary">
-            Aquí irá un resumen que presente la idea central del texto.
-          </p>
-        </article>
+        <p
+          class="visually-hidden"
+          data-content-status
+          aria-live="polite"
+          aria-atomic="true"
+          role="status"
+        ></p>
+        <div
+          class="essay-list"
+          data-content-posts="primer-articulo-de-prueba"
+        ></div>
       </section>
 
       <section id="contacto" aria-labelledby="contact-title">
@@ -80,5 +76,6 @@
         <p>Añade aquí un medio de contacto público.</p>
       </section>
     </main>
+    <script type="module" src="js/content-engine.js"></script>
   </body>
 </html>

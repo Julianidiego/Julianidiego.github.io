@@ -1,9 +1,0 @@
-{
-  "/_not-found": "/_not-found",
-  "/favicon.ico/route": "/favicon.ico",
-  "/page": "/",
-  "/blog/page": "/blog",
-  "/lecturas/page": "/lecturas",
-  "/blog/[slug]/page": "/blog/[slug]",
-  "/lecturas/[slug]/page": "/lecturas/[slug]"
-}

@@ -116,10 +116,13 @@ test("la página presenta navegación de perfil accesible y feed responsivo", as
   assert.match(html, /aria-current="page">Ensayos/);
   assert.match(html, /<main class="profile-layout" id="contenido">/);
   assert.match(html, /<aside class="profile-sidebar"[^>]*>/);
+  assert.ok(html.indexOf('class="profile-intro"') < html.indexOf('id="ensayos"'));
+  assert.match(html, /id="intro-title">Tecnología, escritura y diseño editorial/);
   assert.match(
     html,
     /class="profile-avatar"[\s\S]*?alt="Avatar de Julianidiego"[\s\S]*?width="260"[\s\S]*?height="260"/,
   );
+  assert.match(stylesheet, /\.feed > \.profile-intro\s*\{[^}]*border:\s*1px solid/s);
   assert.match(stylesheet, /\.profile-avatar\s*\{[^}]*width:\s*260px;[^}]*border-radius:\s*50%;/s);
   assert.match(stylesheet, /\.essay\s*\{[^}]*border:\s*1px solid/s);
   assert.match(stylesheet, /@media \(max-width: 48rem\)\s*\{[\s\S]*?\.profile-layout\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\)/);

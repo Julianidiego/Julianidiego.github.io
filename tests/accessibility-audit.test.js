@@ -1,0 +1,166 @@
+import { readFile } from "node:fs/promises";
+import { JSDOM } from "jsdom";
+import { describe, expect, it } from "vitest";
+
+import {
+  FEATURED_PROJECTS,
+  renderProjects,
+} from "../js/projects-grid.js";
+import { renderPosts } from "../js/content-engine.js";
+
+const pageUrl = new URL("../index.html", import.meta.url);
+const stylesheetUrl = new URL("../css/style.css", import.meta.url);
+const postUrl = new URL(
+  "../content/posts/2026-12-01-arquitectura-editorial.md",
+  import.meta.url,
+);
+
+/**
+ * @returns {Promise<{document: Document, dom: JSDOM}>}
+ */
+async function createPage() {
+  const html = await readFile(pageUrl, "utf8");
+  const dom = new JSDOM(html);
+  const { document } = dom.window;
+  const projectGrid = document.querySelector("[data-project-grid]");
+  const projectStatus = document.querySelector("[data-project-status]");
+
+  if (!(projectGrid instanceof dom.window.HTMLElement)) {
+    throw new Error("No se encontró la lista de proyectos.");
+  }
+  if (!(projectStatus instanceof dom.window.HTMLElement)) {
+    throw new Error("No se encontró el estado accesible de proyectos.");
+  }
+
+  renderProjects(FEATURED_PROJECTS, projectGrid, projectStatus);
+  return { document, dom };
+}
+
+/**
+ * @returns {Promise<void>}
+ */
+async function renderSamplePost(document) {
+  const postSource = await readFile(postUrl, "utf8");
+  const postList = document.querySelector(".essay-list");
+  const statusElement = document.querySelector("[data-content-status]");
+
+  if (
+    !(postList instanceof document.defaultView.HTMLElement) ||
+    !(statusElement instanceof document.defaultView.HTMLElement)
+  ) {
+    throw new Error("No se encontraron los elementos del feed de ensayos.");
+  }
+
+  await renderPosts(
+    ["2026-12-01-arquitectura-editorial"],
+    postList,
+    statusElement,
+    {
+      fetchImpl: async () => ({
+        ok: true,
+        status: 200,
+        text: async () => postSource,
+      }),
+    },
+  );
+}
+
+describe("auditoría DOM y accesibilidad", () => {
+  it("marca una sola pestaña activa y enlaza con una sección existente", async () => {
+    const { document, dom } = await createPage();
+    const activeTabs = document.querySelectorAll(
+      '.site-tabs a[aria-current="page"]',
+    );
+
+    expect(activeTabs).toHaveLength(1);
+    const activeTab = activeTabs[0];
+    expect(activeTab.textContent.trim()).toBe("Ensayos");
+    expect(
+      document.getElementById(activeTab.getAttribute("href").slice(1)),
+    ).not.toBeNull();
+    dom.window.close();
+  });
+
+  it("mantiene la jerarquía h1-h3 al renderizar ensayos y proyectos", async () => {
+    const { document, dom } = await createPage();
+    await renderSamplePost(document);
+
+    const headings = [...document.querySelectorAll("h1, h2, h3, h4, h5, h6")];
+    const levels = headings.map((heading) => Number(heading.tagName.slice(1)));
+
+    expect(levels.filter((level) => level === 1)).toHaveLength(1);
+    expect(levels).toEqual(expect.arrayContaining([1, 2, 3]));
+    for (let index = 1; index < levels.length; index += 1) {
+      expect(levels[index]).toBeLessThanOrEqual(levels[index - 1] + 1);
+    }
+    dom.window.close();
+  });
+
+  it("da a cada elemento interactivo un selector focus-visible con outline", async () => {
+    const { document, dom } = await createPage();
+    await renderSamplePost(document);
+    const stylesheet = await readFile(stylesheetUrl, "utf8");
+    const focusSelectors = [...stylesheet.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+      .filter(
+        ([, selector, declarations]) =>
+          selector.includes(":focus-visible") && /\boutline\s*:/.test(declarations),
+      )
+      .flatMap(([, selectors]) =>
+        selectors
+          .split(",")
+          .map((selector) => selector.replaceAll(":focus-visible", "").trim()),
+      );
+    const interactiveElements = document.querySelectorAll(
+      'a[href], area[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])',
+    );
+
+    expect(interactiveElements.length).toBeGreaterThan(0);
+    for (const element of interactiveElements) {
+      expect(
+        focusSelectors.some((selector) => element.matches(selector)),
+        `${element.tagName.toLowerCase()}${element.className ? `.${element.className}` : ""}`,
+      ).toBe(true);
+    }
+    dom.window.close();
+  });
+
+  it("renderiza tarjetas enlazadas con descripciones y badges de texto", async () => {
+    const { document, dom } = await createPage();
+    const cards = document.querySelectorAll(".project-grid > li > article");
+
+    expect(cards).toHaveLength(FEATURED_PROJECTS.length);
+    for (const card of cards) {
+      expect(card.querySelector("h3 a")?.textContent.trim()).not.toBe("");
+      expect(card.querySelector("h3 a")?.getAttribute("href"))
+        .toMatch(/^https:\/\/github\.com\/Julianidiego\/[^/]+$/);
+      expect(card.querySelector(".project-description")?.textContent.trim())
+        .not.toBe("");
+      expect(card.querySelector(".project-language-badge")?.textContent.trim())
+        .not.toBe("");
+    }
+    expect(document.querySelector("[data-project-status]").textContent)
+      .toBe(`Se cargaron ${FEATURED_PROJECTS.length} repositorios destacados.`);
+    dom.window.close();
+  });
+
+  it("rechaza datos inválidos antes de modificar la lista existente", async () => {
+    const { document, dom } = await createPage();
+    const projectGrid = document.querySelector("[data-project-grid]");
+    const originalContent = projectGrid.textContent;
+
+    expect(() =>
+      renderProjects(
+        [
+          {
+            ...FEATURED_PROJECTS[0],
+            url: "javascript:alert(1)",
+          },
+        ],
+        projectGrid,
+      ),
+    ).toThrow(/URL de repositorio no válida/);
+    expect(projectGrid.textContent).toBe(originalContent);
+    expect(() => renderProjects([], projectGrid)).toThrow(/al menos un repositorio/);
+    dom.window.close();
+  });
+});

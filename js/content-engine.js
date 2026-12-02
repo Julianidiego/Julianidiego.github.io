@@ -340,6 +340,10 @@ function renderPost(post, document) {
  * @returns {void}
  */
 function renderMarkdownBody(markdown, container, document) {
+  const firstHeadingMatch = /^(#{1,6})\s+.+$/m.exec(markdown);
+  const firstHeadingLevel = firstHeadingMatch
+    ? firstHeadingMatch[1].length
+    : 0;
   /** @type {string[]} */
   let paragraph = [];
   /** @type {HTMLElement | null} */
@@ -408,8 +412,12 @@ function renderMarkdownBody(markdown, container, document) {
       flushParagraph();
       flushQuote();
       list = null;
+      const headingLevel = Math.max(
+        3,
+        headingMatch[1].length - firstHeadingLevel + 3,
+      );
       const heading = document.createElement(
-        `h${Math.min(6, headingMatch[1].length + 2)}`,
+        `h${Math.min(6, headingLevel)}`,
       );
       appendInlineMarkdown(headingMatch[2], heading, document);
       container.append(heading);

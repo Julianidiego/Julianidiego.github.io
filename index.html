@@ -84,8 +84,20 @@
         <section id="proyectos" aria-labelledby="projects-title">
           <header class="section-header">
             <h2 id="projects-title">Proyectos</h2>
+            <p>Repositorios destacados y las tecnologías que utilizan.</p>
           </header>
-          <p>La selección de proyectos se publicará aquí.</p>
+          <ul
+            class="project-grid"
+            data-project-grid
+            aria-label="Repositorios destacados"
+          ></ul>
+          <p
+            class="visually-hidden"
+            data-project-status
+            aria-live="polite"
+            aria-atomic="true"
+            role="status"
+          ></p>
         </section>
 
         <section id="sobre-mi" aria-labelledby="about-title">
@@ -98,6 +110,7 @@
         </section>
       </div>
     </main>
+    <script type="module" src="js/projects-grid.js"></script>
     <script type="module" src="js/content-engine.js"></script>
   </body>
 </html>

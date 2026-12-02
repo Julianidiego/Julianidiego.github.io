@@ -10,7 +10,7 @@
   --sidebar-background: #f0efeb;
   --muted-color: #454545;
   --rule-color: #d0cec8;
-  --focus-color: #222222;
+  --focus-color: #52525b;
 }
 
 * {
@@ -34,11 +34,12 @@ a {
 }
 
 a:hover {
+  text-decoration-line: underline;
   text-decoration-thickness: 0.14em;
 }
 
 a:focus-visible {
-  outline: 0.2rem solid var(--focus-color);
+  outline: 2px solid var(--focus-color);
   outline-offset: 0.25rem;
 }
 
@@ -68,6 +69,25 @@ a:focus-visible {
   overflow-y: auto;
   padding: 2.5rem 2rem;
   background: var(--sidebar-background);
+}
+
+.sidebar-bg {
+  background-color: #18181b;
+  background-image:
+    linear-gradient(rgba(24, 24, 27, 0.88), rgba(24, 24, 27, 0.88)),
+    var(--sidebar-image, none);
+  background-position: center;
+  background-size: cover;
+  color: #f4f4f5;
+}
+
+.sidebar-bg .site-header p,
+.sidebar-bg .about p {
+  color: #f4f4f5;
+}
+
+.sidebar-bg :focus-visible {
+  outline-color: #f4f4f5;
 }
 
 .site-header p,
@@ -132,13 +152,15 @@ a:focus-visible {
 }
 
 .eyebrow,
-.essay-meta {
+.essay-meta,
+.article-meta {
   margin: 0;
   color: var(--muted-color);
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-size: 0.875rem;
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .feed-header h1,
@@ -186,12 +208,12 @@ a:focus-visible {
 }
 
 .essay:focus-visible {
-  outline: 0.2rem solid var(--focus-color);
+  outline: 2px solid var(--focus-color);
   outline-offset: 0.4rem;
 }
 
 .essay > * {
-  max-width: 42rem;
+  max-width: 68ch;
 }
 
 .essay h2 {
@@ -200,25 +222,31 @@ a:focus-visible {
   line-height: 1.25;
 }
 
-.essay-meta {
+.essay-meta,
+.article-meta {
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 .essay-summary {
-  max-width: 42rem;
+  max-width: 68ch;
   margin: 1rem 0 0;
   font-size: 1.125rem;
 }
 
-.essay-body {
-  max-width: 42rem;
+.essay-body,
+.article-body {
+  max-width: 68ch;
   margin-top: 1.5rem;
 }
 
 .essay-body h3,
 .essay-body h4,
 .essay-body h5,
-.essay-body h6 {
+.essay-body h6,
+.article-body h3,
+.article-body h4,
+.article-body h5,
+.article-body h6 {
   margin: 1.75rem 0 0.5rem;
   font-family: Georgia, "Times New Roman", serif;
   font-weight: 400;
@@ -229,31 +257,54 @@ a:focus-visible {
 .essay-body ul,
 .essay-body ol,
 .essay-body blockquote,
-.essay-body pre {
+.essay-body pre,
+.article-body p,
+.article-body ul,
+.article-body ol,
+.article-body blockquote,
+.article-body pre {
   margin: 0 0 1rem;
 }
 
+.article-body > p:first-of-type::first-letter,
+.essay-body > p:first-of-type::first-letter {
+  float: left;
+  margin: 0.08em 0.12em 0 0;
+  color: #222222;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 4.25em;
+  font-weight: 400;
+  line-height: 0.78;
+}
+
 .essay-body ul,
-.essay-body ol {
+.essay-body ol,
+.article-body ul,
+.article-body ol {
   padding-left: 1.5rem;
 }
 
-.essay-body li + li {
+.essay-body li + li,
+.article-body li + li {
   margin-top: 0.35rem;
 }
 
-.essay-body blockquote {
+.essay-body blockquote,
+.article-body blockquote {
   margin-left: 0;
-  padding-left: 1rem;
-  border-left: 0.2rem solid var(--rule-color);
+  padding: 0.25rem 0 0.25rem 1.25rem;
+  border-left: 0.2rem solid #71717a;
   color: var(--muted-color);
+  font-style: italic;
 }
 
-.essay-body blockquote p:last-child {
+.essay-body blockquote p:last-child,
+.article-body blockquote p:last-child {
   margin-bottom: 0;
 }
 
-.essay-body pre {
+.essay-body pre,
+.article-body pre {
   overflow-x: auto;
   padding: 1rem;
   background: var(--sidebar-background);
@@ -264,13 +315,17 @@ a:focus-visible {
   tab-size: 2;
 }
 
-.essay-body pre code {
+.essay-body pre code,
+.article-body pre code {
   font: inherit;
 }
 
 .essay-body p code,
 .essay-body li code,
-.essay-body blockquote code {
+.essay-body blockquote code,
+.article-body p code,
+.article-body li code,
+.article-body blockquote code {
   padding: 0.1em 0.25em;
   background: var(--sidebar-background);
   font-family: ui-monospace, SFMono-Regular, Consolas, monospace;

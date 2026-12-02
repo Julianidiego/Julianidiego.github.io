@@ -5,76 +5,89 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta
       name="description"
-      content="Portfolio personal con proyectos, ensayos y notas."
+      content="Ensayos, proyectos e ideas de Julianidiego."
     >
-    <title>Portfolio personal</title>
+    <title>Julianidiego — Ensayos y proyectos</title>
     <link rel="stylesheet" href="css/style.css">
   </head>
   <body>
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
 
-    <aside
-      class="sidebar"
-      role="complementary"
-      aria-label="Perfil y navegación principal"
-    >
-      <header class="site-header">
-        <a class="site-title" href="#inicio">Nombre del autor</a>
-        <p>Portfolio personal</p>
-      </header>
-
-      <nav aria-label="Navegación principal">
-        <ul class="site-nav">
-          <li><a href="#inicio" aria-current="page">Inicio</a></li>
+    <header class="tab-header">
+      <nav class="site-tabs" aria-label="Secciones del perfil">
+        <ul>
+          <li><a href="#ensayos" aria-current="page">Ensayos</a></li>
           <li><a href="#proyectos">Proyectos</a></li>
-          <li><a href="#notas">Ensayos y notas</a></li>
-          <li><a href="#acerca">Acerca de</a></li>
-          <li><a href="#contacto">Contacto</a></li>
+          <li><a href="#sobre-mi">Sobre mí</a></li>
         </ul>
       </nav>
+    </header>
 
-      <section class="about" id="acerca" aria-labelledby="about-title">
-        <h2 id="about-title">Acerca de</h2>
-        <p>Un espacio para reunir proyectos, ensayos e ideas en proceso.</p>
-      </section>
-    </aside>
-
-    <main class="feed" id="contenido" role="main">
-      <header class="feed-header" id="inicio">
-        <p class="eyebrow">Portfolio / Editorial</p>
-        <h1>Proyectos, ensayos y notas</h1>
-        <p class="feed-intro">
-          Un espacio editorial para presentar trabajos e ideas.
+    <main class="profile-layout" id="contenido">
+      <aside class="profile-sidebar" aria-label="Perfil de Julianidiego">
+        <img
+          class="profile-avatar"
+          src="https://github.com/Julianidiego.png?size=520"
+          alt="Avatar de Julianidiego"
+          width="260"
+          height="260"
+          fetchpriority="high"
+        >
+        <h1>Julianidiego</h1>
+        <p class="profile-handle">@Julianidiego</p>
+        <p class="profile-bio">
+          Ensayos sobre tecnología, arquitectura editorial y diseño de
+          interfaces.
         </p>
-      </header>
+        <dl class="profile-meta">
+          <div>
+            <dt>Perfil</dt>
+            <dd>
+              <a href="https://github.com/Julianidiego">@Julianidiego en GitHub</a>
+            </dd>
+          </div>
+          <div>
+            <dt>Temas</dt>
+            <dd>Tecnología y escritura</dd>
+          </div>
+        </dl>
+      </aside>
 
-      <section id="proyectos" aria-labelledby="projects-title">
-        <h2 id="projects-title">Proyectos</h2>
-        <p>La selección de proyectos se publicará aquí.</p>
-      </section>
+      <div class="feed">
+        <section id="ensayos" aria-labelledby="essays-title">
+          <header class="section-header">
+            <h2 id="essays-title">Ensayos</h2>
+            <p>Notas sobre tecnología, diseño y escritura.</p>
+          </header>
+          <p
+            class="visually-hidden"
+            data-content-status
+            aria-live="polite"
+            aria-atomic="true"
+            role="status"
+          ></p>
+          <div
+            class="essay-list"
+            data-content-posts="primer-articulo-de-prueba,2026-12-01-arquitectura-editorial"
+          ></div>
+        </section>
 
-      <section
-        id="notas"
-        aria-labelledby="essay-list-title"
-      >
-        <h2 class="visually-hidden" id="essay-list-title">Ensayos y notas</h2>
-        <p
-          class="visually-hidden"
-          data-content-status
-          aria-live="polite"
-          aria-atomic="true"
-          role="status"
-        ></p>
-        <div
-          class="essay-list"
-          data-content-posts="primer-articulo-de-prueba,2026-12-01-arquitectura-editorial"
-        ></div>
-      </section>
+        <section id="proyectos" aria-labelledby="projects-title">
+          <header class="section-header">
+            <h2 id="projects-title">Proyectos</h2>
+          </header>
+          <p>La selección de proyectos se publicará aquí.</p>
+        </section>
 
-      <section id="contacto" aria-labelledby="contact-title">
-        <h2 id="contact-title">Contacto</h2>
-        <p>Añade aquí un medio de contacto público.</p>
-      </section>
+        <section id="sobre-mi" aria-labelledby="about-title">
+          <header class="section-header">
+            <h2 id="about-title">Sobre mí</h2>
+          </header>
+          <p>
+            Un espacio para reunir proyectos, ensayos e ideas en proceso.
+          </p>
+        </section>
+      </div>
     </main>
     <script type="module" src="js/content-engine.js"></script>
   </body>

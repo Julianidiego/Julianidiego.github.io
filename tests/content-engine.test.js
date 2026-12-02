@@ -99,6 +99,32 @@ test("el ensayo fechado renderiza fecha, categoría y tiempo estimado", async ()
   assert.equal(metadata.children[4].textContent, "1 min de lectura");
 });
 
+test("la página presenta navegación de perfil accesible y feed responsivo", async () => {
+  const html = await readFile(
+    new URL("../index.html", import.meta.url),
+    "utf8",
+  );
+  const stylesheet = await readFile(
+    new URL("../css/style.css", import.meta.url),
+    "utf8",
+  );
+
+  for (const section of ["ensayos", "proyectos", "sobre-mi"]) {
+    assert.match(html, new RegExp(`href="#${section}"`));
+    assert.match(html, new RegExp(`id="${section}"`));
+  }
+  assert.match(html, /aria-current="page">Ensayos/);
+  assert.match(html, /<main class="profile-layout" id="contenido">/);
+  assert.match(html, /<aside class="profile-sidebar"[^>]*>/);
+  assert.match(
+    html,
+    /class="profile-avatar"[\s\S]*?alt="Avatar de Julianidiego"[\s\S]*?width="260"[\s\S]*?height="260"/,
+  );
+  assert.match(stylesheet, /\.profile-avatar\s*\{[^}]*width:\s*260px;[^}]*border-radius:\s*50%;/s);
+  assert.match(stylesheet, /\.essay\s*\{[^}]*border:\s*1px solid/s);
+  assert.match(stylesheet, /@media \(max-width: 48rem\)\s*\{[\s\S]*?\.profile-layout\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\)/);
+});
+
 test("estimateReadingTime cuenta palabras Unicode y redondea a minutos", () => {
   assert.equal(estimateReadingTime(""), 1);
   assert.equal(estimateReadingTime("á ".repeat(199)), 1);

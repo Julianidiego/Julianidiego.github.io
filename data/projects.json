@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 1,
+  "projects": [
+    {
+      "id": "ciudad-inteligente",
+      "title": "Ciudad Inteligente: álgebra lineal y simulación 2D",
+      "summary": "Aplicación educativa que conecta vectores y matrices con transformaciones visuales, procesamiento de imágenes y una simulación bidimensional de vuelo.",
+      "problem": "Hacer observables conceptos que suelen presentarse como operaciones simbólicas aisladas: cómo una matriz altera posición, orientación, escala y representación de una imagen.",
+      "architecture": "Interfaz web estática en HTML, CSS y JavaScript. La lógica de dominio modela vectores, matrices y transformaciones; el canvas presenta los resultados de la simulación 2D. Las herramientas de álgebra lineal permiten trabajar con sistemas y observar cada operación.",
+      "decisions": [
+        "Mantener el motor en JavaScript nativo para que la relación entre fórmula y resultado sea inspeccionable.",
+        "Usar transformaciones matriciales explícitas en lugar de ocultar el movimiento tras un motor físico externo.",
+        "Separar representación visual, entradas del usuario y operaciones algebraicas."
+      ],
+      "technologies": ["JavaScript", "HTML", "CSS", "Álgebra lineal", "Canvas 2D"],
+      "year": 2026,
+      "status": "Proyecto educativo en evolución",
+      "metrics": "No se publican métricas de adopción ni rendimiento. El alcance documentado incluye transformaciones matriciales, simulación 2D de drones, visualización RGB/escala de grises y ejercicios de eliminación de Gauss-Jordan.",
+      "evidence": "Repositorio público y alcance funcional descrito por el autor; no se atribuyen resultados de producción.",
+      "links": [
+        {
+          "label": "Repositorio Ciudad-Inteligente-Web",
+          "url": "https://github.com/Julianidiego/Ciudad-Inteligente-Web",
+          "kind": "repository"
+        },
+        {
+          "label": "Repositorio CIUDAD-INTELIGENTE",
+          "url": "https://github.com/Julianidiego/CIUDAD-INTELIGENTE",
+          "kind": "repository"
+        },
+        {
+          "label": "Proyecto de matrices",
+          "url": "https://github.com/Julianidiego/Matrices",
+          "kind": "repository"
+        }
+      ],
+      "featured": true
+    },
+    {
+      "id": "gestion-operativa-certificados",
+      "title": "Gestión operativa y certificados",
+      "summary": "Herramientas web para ordenar planillas operativas, segmentar registros por escuadra y producir reportes de trabajo en hojas de cálculo.",
+      "problem": "Reducir tareas repetitivas de clasificación y preparación de información cuando los registros operativos llegan en planillas con estructuras que deben conservarse y auditarse.",
+      "architecture": "Aplicación client-side en Vanilla JavaScript. La lectura y generación de libros de trabajo se realiza con SheetJS; la interfaz organiza la selección de archivos, filtros de registros y la descarga de resultados. La ejecución local evita enviar las planillas a un servicio remoto.",
+      "decisions": [
+        "Procesar archivos en el navegador y no transferirlos a un servidor.",
+        "Mantener las transformaciones de filas explícitas para facilitar revisión y trazabilidad.",
+        "Separar la importación, el filtrado por escuadra y la exportación del informe."
+      ],
+      "technologies": ["Vanilla JavaScript", "SheetJS", "HTML", "CSS", "XLSX"],
+      "year": 2026,
+      "status": "Prototipos y demostración pública",
+      "metrics": "No hay una línea base pública de tiempo ahorrado, volumen procesado ni tasa de errores; esas cifras requieren medición con datos autorizados y anonimizados.",
+      "evidence": "Repositorio público de demostración y repositorio de gestión de certificados.",
+      "links": [
+        {
+          "label": "Demostración de gestión de certificados",
+          "url": "https://github.com/Julianidiego/demo-gestion-certificados",
+          "kind": "repository"
+        },
+        {
+          "label": "Gestión de certificados",
+          "url": "https://github.com/Julianidiego/GESTION-DE-CERTIFICADOS",
+          "kind": "repository"
+        }
+      ],
+      "featured": true
+    },
+    {
+      "id": "cartografia-hidrometeorologica",
+      "title": "Cartografía hidrometeorológica y análisis territorial",
+      "summary": "Flujo de análisis en QGIS para relacionar riesgo hídrico, unidades censales y datos geográficos de Brandsen.",
+      "problem": "Cruzar fuentes con escalas, coberturas y esquemas distintos sin perder procedencia: capas censales de INDEC, cartografía de IGN y referencias colaborativas de OpenStreetMap.",
+      "architecture": "Proyecto GIS reproducible: inventario y validación de capas; normalización del sistema de referencia y atributos; intersección espacial con unidades censales; elaboración de mapas temáticos y verificación visual de geometrías y metadatos.",
+      "decisions": [
+        "Conservar la fuente y fecha de cada capa junto a los productos derivados.",
+        "Distinguir observación geográfica, dato censal y clasificación analítica para no presentar correlación espacial como causalidad.",
+        "Usar QGIS y formatos abiertos para que las operaciones puedan revisarse."
+      ],
+      "technologies": ["QGIS", "GeoPackage", "INDEC", "IGN", "OpenStreetMap", "Análisis espacial"],
+      "year": 2026,
+      "status": "Análisis en desarrollo",
+      "metrics": "No se publican mapas finales ni métricas validadas de exposición. Cualquier estimación de población o riesgo requiere documentar fecha, escala, supuestos y validación local.",
+      "evidence": "Alcance de análisis territorial indicado por el autor; no se presenta como evaluación oficial de riesgo.",
+      "links": [
+        {
+          "label": "Cartografía y geoservicios del IGN",
+          "url": "https://www.ign.gob.ar/NuestrasActividades/InformacionGeoespacial/ServiciosWeb",
+          "kind": "source"
+        },
+        {
+          "label": "Geografía y códigos geográficos de INDEC",
+          "url": "https://www.indec.gob.ar/indec/web/Institucional-Indec-Codgeo",
+          "kind": "source"
+        },
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/",
+          "kind": "source"
+        }
+      ],
+      "featured": true
+    },
+    {
+      "id": "clasificacion-documental",
+      "title": "Pipeline de clasificación documental automatizada",
+      "summary": "Diseño de un flujo Python para extraer, indexar y estructurar manuales técnicos, con validaciones automatizadas en GitHub Actions.",
+      "problem": "Convertir documentación extensa —incluidas referencias HAZMAT y riesgos eléctricos— en registros consultables, preservando el vínculo de cada fragmento con su documento de origen.",
+      "architecture": "Pipeline por etapas: descubrimiento de archivos, extracción de texto, normalización, división en unidades citables, metadatos e índice JSON. GitHub Actions ejecuta pruebas y verifica que los artefactos generados sean reproducibles.",
+      "decisions": [
+        "Conservar nombre de archivo, página o sección como procedencia del dato extraído.",
+        "Separar extracción de texto de clasificación para permitir revisión humana.",
+        "No tratar la salida como asesoramiento de seguridad ni sustituir manuales autorizados."
+      ],
+      "technologies": ["Python", "GitHub Actions", "JSON", "Pruebas unitarias", "Documentación técnica"],
+      "year": 2026,
+      "status": "Diseño y prototipo",
+      "metrics": "Sin mediciones publicadas de precisión, cobertura o tiempo de procesamiento. Se requiere un corpus autorizado y una evaluación con etiquetas revisadas antes de declarar calidad del clasificador.",
+      "evidence": "Caso de uso y alcance aportados por el autor; resultados automatizados sujetos a validación.",
+      "links": [
+        {
+          "label": "Repositorio del portfolio y sus automatizaciones",
+          "url": "https://github.com/Julianidiego/Julianidiego.github.io",
+          "kind": "repository"
+        }
+      ],
+      "featured": false
+    },
+    {
+      "id": "auditoria-infraestructura-web",
+      "title": "Auditoría de infraestructura web, hosting y QA",
+      "summary": "Evaluación estructurada de rendimiento percibido, accesibilidad, navegación y arquitectura de despliegue en sitios web.",
+      "problem": "Hacer comparables revisiones técnicas que suelen quedar en listas subjetivas, sin mezclar observaciones del navegador con supuestos sobre infraestructura que no se han medido.",
+      "architecture": "Protocolo de revisión que combina inspección manual, pruebas automatizadas de interfaz, comprobación de enlaces y análisis de configuración de despliegue. Los hallazgos se registran con evidencia, impacto, severidad y acción recomendada.",
+      "decisions": [
+        "Separar hallazgo reproducible, hipótesis y recomendación.",
+        "Evaluar accesibilidad con herramientas y revisión manual de teclado y semántica.",
+        "Registrar entorno, fecha y límites de cada observación antes de comparar plataformas."
+      ],
+      "technologies": ["HTML", "CSS", "JavaScript", "GitHub Pages", "QA", "Accesibilidad"],
+      "year": 2026,
+      "status": "Práctica de ingeniería continua",
+      "metrics": "No se presentan benchmarks comparativos como resultados. Para cada auditoría se requiere registrar dispositivo, red, versión, método y número de ejecuciones.",
+      "evidence": "Metodología descrita para este portfolio; no representa auditorías de clientes ni certificación externa.",
+      "links": [
+        {
+          "label": "Código fuente del portfolio",
+          "url": "https://github.com/Julianidiego/Julianidiego.github.io",
+          "kind": "repository"
+        }
+      ],
+      "featured": false
+    }
+  ]
+}

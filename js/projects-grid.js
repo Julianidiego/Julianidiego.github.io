@@ -11,24 +11,24 @@
 /** @type {FeaturedProject[]} */
 export const FEATURED_PROJECTS = [
   {
-    name: "copilot-bookmark-cli",
-    url: "https://github.com/Julianidiego/copilot-bookmark-cli",
+    name: "CIUDAD-INTELIGENTE",
+    url: "https://github.com/Julianidiego/CIUDAD-INTELIGENTE",
     description:
-      "Herramienta de consola en Node.js para consumir y exportar marcadores.",
-    language: "TypeScript",
-  },
-  {
-    name: "Matrices",
-    url: "https://github.com/Julianidiego/Matrices",
-    description:
-      "Proyecto de matrices, determinantes y análisis de datos.",
-    language: "HTML",
+      "Álgebra lineal aplicada, transformaciones geométricas y visualización interactiva.",
+    language: "JavaScript",
   },
   {
     name: "demo-gestion-certificados",
     url: "https://github.com/Julianidiego/demo-gestion-certificados",
     description:
-      "Sitio de demostración para la gestión y administración de certificaciones.",
+      "Demostración pública de una herramienta de gestión de certificaciones.",
+    language: "HTML",
+  },
+  {
+    name: "Matrices",
+    url: "https://github.com/Julianidiego/Matrices",
+    description:
+      "Ejercicios de matrices, determinantes y análisis de datos.",
     language: "HTML",
   },
 ];

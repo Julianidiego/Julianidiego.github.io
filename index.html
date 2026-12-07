@@ -5,10 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta
       name="description"
-      content="Ensayos, proyectos técnicos e ideas de Julianidiego sobre tecnología, sistemas y escritura."
+      content="Portfolio de ingeniería de datos y software de Julianidiego: automatización, GIS, análisis y ensayos técnicos."
     >
     <meta name="theme-color" content="#f9f8f6">
-    <title>Ensayos y proyectos — Julianidiego</title>
+    <title>Julianidiego — Ingeniería, datos y sistemas</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="css/editorial.css">
   </head>
   <body>
@@ -16,100 +17,150 @@
 
     <header class="site-header">
       <div class="site-masthead">
-        <a class="site-name" href="index.html">Julianidiego</a>
-        <p class="site-kicker">Cuaderno de tecnología, sistemas e ideas</p>
+        <div class="publication-brand">
+          <p class="publication-mark">PORTFOLIO TÉCNICO <span aria-hidden="true">/</span> 01</p>
+          <a class="site-name" href="index.html">Julianidiego</a>
+          <p class="site-kicker">Ingeniería de software, datos y territorio</p>
+        </div>
+        <dl class="edition-meta" aria-label="Datos de edición">
+          <div><dt>Edición</dt><dd class="tabular-numbers">07 · XII · 2026</dd></div>
+          <div><dt>Base</dt><dd>Buenos Aires, AR</dd></div>
+        </dl>
       </div>
-      <nav class="site-tabs" aria-label="Secciones del perfil">
+      <nav class="site-tabs" aria-label="Navegación principal">
         <ul>
-          <li><a href="#ensayos" aria-current="page">Ensayos</a></li>
-          <li><a href="#proyectos">Proyectos</a></li>
-          <li><a href="#sobre-mi">Sobre mí</a></li>
+          <li><a href="index.html" aria-current="page">Inicio</a></li>
+          <li><a href="portfolio.html">Portfolio</a></li>
+          <li><a href="blog.html">Ensayos</a></li>
+          <li><a href="categorias.html">Archivo</a></li>
+          <li><a href="radar.html">Radar</a></li>
         </ul>
       </nav>
     </header>
 
-    <main class="profile-layout" id="contenido">
-      <aside class="page-index" aria-label="Índice de esta página">
-        <p class="eyebrow">Índice</p>
-        <nav aria-label="Índice del contenido">
-          <ol>
-            <li><a href="#manifiesto"><span class="section-index">01</span>Presentación</a></li>
-            <li><a href="#ensayos"><span class="section-index">02</span>Ensayos</a></li>
-            <li><a href="#proyectos"><span class="section-index">03</span>Proyectos</a></li>
-            <li><a href="#sobre-mi"><span class="section-index">04</span>Perfil</a></li>
-          </ol>
-        </nav>
-      </aside>
-
+    <main class="page-layout" id="contenido">
       <div class="feed">
         <section class="profile-intro" id="manifiesto" aria-labelledby="intro-title">
-          <p class="profile-intro-label">Cuaderno abierto</p>
-          <h1 id="intro-title">Tecnología, sistemas y escritura</h1>
+          <p class="profile-intro-label">Perfil profesional <span class="tabular-numbers">/ 01</span></p>
+          <h1 id="intro-title">Sistemas útiles empiezan con datos confiables.</h1>
           <p>
-            Un espacio de trabajo para reunir proyectos de software, sistemas de
-            gestión, cartografía y análisis de datos, junto con ensayos sobre la
-            técnica, la lógica y el diseño de información.
+            Soy analista de gestión de datos y estudiante de informática. Trabajo
+            en la intersección entre calidad de registros, automatización y
+            herramientas de software: desde convertir planillas repetitivas en
+            flujos verificables hasta representar problemas espaciales con GIS.
+            Busco equipos que valoren la trazabilidad, el criterio técnico y la
+            mejora continua tanto como la entrega.
           </p>
-        </section>
-
-        <section id="ensayos" aria-labelledby="essays-title">
-          <header class="section-header">
-            <h2 id="essays-title">Ensayos recientes</h2>
-            <p>Notas en torno a tecnología, diseño y escritura.</p>
-          </header>
-          <p
-            class="visually-hidden"
-            data-content-status
-            aria-live="polite"
-            aria-atomic="true"
-            role="status"
-          ></p>
-          <div
-            class="essay-list"
-            data-content-posts="primer-articulo-de-prueba,2026-12-01-arquitectura-editorial"
-          ></div>
+          <div class="intro-byline" aria-label="Áreas de trabajo">
+            <p>Python · C# · SQL</p>
+            <p>QGIS · JavaScript · Linux</p>
+            <p>Datos · QA · Automatización</p>
+          </div>
         </section>
 
         <section id="proyectos" aria-labelledby="projects-title">
           <header class="section-header">
-            <h2 id="projects-title">Proyectos seleccionados</h2>
-            <p>Repositorios técnicos y herramientas en desarrollo.</p>
+            <h2 id="projects-title">Proyectos destacados</h2>
+            <p>Casos y herramientas con alcance y límites explícitos.</p>
           </header>
-          <ul
-            class="project-grid"
-            data-project-grid
-            aria-label="Repositorios destacados"
-          ></ul>
-          <p
-            class="visually-hidden"
-            data-project-status
-            aria-live="polite"
-            aria-atomic="true"
-            role="status"
-          ></p>
+          <ul class="project-grid" data-project-grid aria-label="Repositorios destacados"></ul>
+          <p class="visually-hidden" data-project-status aria-live="polite" aria-atomic="true" role="status"></p>
+          <p><a href="portfolio.html">Consultar fichas técnicas y arquitectura de los cinco proyectos</a></p>
         </section>
 
-        <section id="sobre-mi" aria-labelledby="about-title">
+        <section id="ensayos" aria-labelledby="essays-title">
           <header class="section-header">
-            <h2 id="about-title">Sobre este cuaderno</h2>
+            <h2 id="essays-title">Cuaderno de ingeniería</h2>
+            <p>Ensayos recientes sobre arquitectura, matemáticas y automatización.</p>
           </header>
-          <p>
-            Publico aquí ideas en proceso y proyectos: una bitácora para pensar
-            con cuidado cómo construimos, describimos y usamos sistemas.
-          </p>
+          <p class="visually-hidden" data-content-status aria-live="polite" aria-atomic="true" role="status"></p>
+          <div class="essay-list" data-content-posts="post-1,post-2,post-3"></div>
+          <p><a href="blog.html">Ver todos los ensayos y filtrar por tema</a></p>
+        </section>
+
+        <section id="experiencia" aria-labelledby="experience-title">
+          <header class="section-header">
+            <h2 id="experience-title">Experiencia y formación</h2>
+            <p>Contexto operativo que informa mi práctica técnica.</p>
+          </header>
+          <article class="project-record">
+            <h3>Gestión de datos y registros</h3>
+            <p>
+              Analista de gestión de datos y registros en un entorno operativo
+              centralizado: informes estadísticos, migración de archivos físicos
+              a registros digitales, control de calidad e indexación para
+              auditoría y recuperación. El trabajo requiere confidencialidad,
+              consistencia y custodia documental.
+            </p>
+          </article>
+          <article class="project-record">
+            <h3>Operaciones de emergencia y servicio comunitario</h3>
+            <p>
+              Bombero voluntario con entrenamiento continuo, respuesta coordinada
+              a incidentes, preparación de equipos y registro operativo. Esa
+              experiencia refuerza una forma de trabajar basada en protocolos,
+              comunicación clara y responsabilidad bajo presión.
+            </p>
+          </article>
           <dl class="profile-meta">
             <div>
-              <dt>Perfil</dt>
-              <dd><a href="https://github.com/Julianidiego">Julianidiego en GitHub</a></dd>
+              <dt>Formación en curso</dt>
+              <dd>Licenciatura en Informática y Analista Programador Universitario · UNLP</dd>
             </div>
             <div>
-              <dt>Temas</dt>
-              <dd>Tecnología, sistemas y escritura</dd>
+              <dt>Áreas académicas</dt>
+              <dd>Algoritmos, programación, bases de datos y lógica aplicada</dd>
+            </div>
+            <div>
+              <dt>Credenciales técnicas</dt>
+              <dd>Microsoft Cyber Genius 1.0 · Kusto Detective Agency Gold Star</dd>
             </div>
           </dl>
         </section>
       </div>
+
+      <aside class="editorial-rail" aria-label="Índice y datos profesionales">
+        <nav class="page-index" aria-label="Índice de la página">
+          <p class="eyebrow">Índice</p>
+          <ol>
+            <li><a href="#manifiesto"><span class="section-index">01</span>Perfil</a></li>
+            <li><a href="#proyectos"><span class="section-index">02</span>Proyectos</a></li>
+            <li><a href="#ensayos"><span class="section-index">03</span>Ensayos</a></li>
+            <li><a href="#experiencia"><span class="section-index">04</span>Experiencia</a></li>
+          </ol>
+        </nav>
+        <section class="rail-section" aria-labelledby="stack-title">
+          <h2 id="stack-title">Herramientas de trabajo</h2>
+          <dl class="rail-metadata">
+            <div><dt>Programación</dt><dd>Python, C#, SQL, JavaScript</dd></div>
+            <div><dt>Datos y territorio</dt><dd>QGIS, análisis tabular, Excel</dd></div>
+            <div><dt>Entorno</dt><dd>Linux, Git, GitHub Actions</dd></div>
+            <div><dt>Prácticas</dt><dd>QA, trazabilidad, pruebas y documentación</dd></div>
+          </dl>
+        </section>
+        <aside class="margin-note">
+          <p class="eyebrow">Criterio</p>
+          <p>Publico el alcance real de cada caso; cuando no hay métricas verificadas, lo digo en lugar de inventarlas.</p>
+        </aside>
+        <section class="rail-section" aria-labelledby="contact-title">
+          <h2 id="contact-title">Contacto profesional</h2>
+          <p><a href="https://github.com/Julianidiego">Repositorios y código en GitHub</a></p>
+          <p>Disponible para conversaciones sobre ingeniería de datos, software y GIS.</p>
+        </section>
+      </aside>
     </main>
+
+    <footer class="colophon">
+      <div class="colophon-inner">
+        <p class="eyebrow">Colofón</p>
+        <h2>Una publicación técnica personal</h2>
+        <div class="colophon-grid">
+          <p>Escritura, curaduría y desarrollo por Julianidiego. Los proyectos describen el alcance conocido; las métricas se publican solo cuando existen mediciones reproducibles.</p>
+          <p>HTML semántico, CSS y JavaScript nativo. Publicación estática en GitHub Pages; los datos editoriales se versionan junto al código y las automatizaciones se prueban antes de publicar.</p>
+          <p class="colophon-version tabular-numbers">Edición 01 <span>·</span> Actualizado 2026-12-07</p>
+        </div>
+      </div>
+    </footer>
 
     <script type="module" src="js/projects-grid.js"></script>
     <script type="module" src="js/content-engine.js"></script>

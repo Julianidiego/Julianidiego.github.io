@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "posts": [
+    {
+      "slug": "post-1",
+      "file": "post-1.md",
+      "title": "La arquitectura de Von Neumann y el cuello de botella moderno: por qué la simplicidad estructural sigue gobernando la computación",
+      "date": "2026-12-07",
+      "category": "Historia de la computación",
+      "summary": "Una lectura arquitectónica del programa almacenado, de la memoria compartida y de los límites que reaparecen hoy en procesadores, aceleradores y sistemas de datos.",
+      "readingTime": "6 min",
+      "tags": ["Von Neumann", "Arquitectura", "Memoria", "Sistemas"]
+    },
+    {
+      "slug": "post-2",
+      "file": "post-2.md",
+      "title": "Álgebra lineal sin cajas negras: de las matrices de transformación al procesamiento de imágenes y simulación física",
+      "date": "2026-12-07",
+      "category": "Álgebra lineal",
+      "summary": "Matrices, coordenadas homogéneas y operaciones por píxel como un lenguaje unificador para razonar sobre geometría, imágenes y movimiento.",
+      "readingTime": "6 min",
+      "tags": ["Matrices", "Transformaciones", "Imágenes", "Simulación"]
+    },
+    {
+      "slug": "post-3",
+      "file": "post-3.md",
+      "title": "Automatización ética en la web moderna: diseño de bots recolectores resilientes con Python y GitHub Actions",
+      "date": "2026-12-07",
+      "category": "Sistemas y automatización",
+      "summary": "Un diseño incremental para recolectar metadatos públicos con límites, respeto por robots.txt, reintentos acotados, deduplicación y revisión humana.",
+      "readingTime": "6 min",
+      "tags": ["Python", "RSS", "GitHub Actions", "Ética de datos"]
+    }
+  ]
+}

@@ -7,6 +7,8 @@ import {
   renderProjects,
 } from "../js/projects-grid.js";
 import { renderPosts } from "../js/content-engine.js";
+import { filterProjectRecords } from "../js/portfolio-page.js";
+import { filterPublicationRecords } from "../js/publication-pages.js";
 
 const pageUrl = new URL("../index.html", import.meta.url);
 const stylesheetUrl = new URL("../css/editorial.css", import.meta.url);
@@ -66,7 +68,52 @@ async function renderSamplePost(document) {
 }
 
 describe("auditoría DOM y accesibilidad", () => {
-  it("marca una sola pestaña activa y enlaza con una sección existente", async () => {
+  it("mantiene los contrastes de texto en el umbral AAA", async () => {
+    const stylesheet = await readFile(stylesheetUrl, "utf8");
+    const variables = Object.fromEntries(
+      [...stylesheet.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6})/gi)].map(
+        ([, name, value]) => [name, value],
+      ),
+    );
+    const ratio = (foreground, background) => {
+      const luminance = (hex) => {
+        const channels = hex.match(/[0-9a-f]{2}/gi).map((value) => parseInt(value, 16) / 255);
+        const linear = channels.map((channel) =>
+          channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4,
+        );
+        return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+      };
+      const values = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
+      return (values[0] + 0.05) / (values[1] + 0.05);
+    };
+
+    for (const foreground of [variables.ink, variables.muted, variables.accent]) {
+      for (const background of [variables.paper, variables["paper-shade"], "#ffffff"]) {
+        expect(
+          ratio(foreground, background),
+          `${foreground} on ${background}`,
+        ).toBeGreaterThanOrEqual(7);
+      }
+    }
+  });
+
+  it("aplica filtros funcionales a proyectos y publicaciones", async () => {
+    const projectData = JSON.parse(
+      await readFile(new URL("../data/projects.json", import.meta.url), "utf8"),
+    );
+    const postData = JSON.parse(
+      await readFile(new URL("../data/posts.json", import.meta.url), "utf8"),
+    );
+
+    expect(filterProjectRecords(projectData.projects, "QGIS")).toHaveLength(1);
+    expect(filterProjectRecords(projectData.projects, "", "Análisis en desarrollo"))
+      .toHaveLength(1);
+    expect(filterPublicationRecords(postData.posts, "Álgebra lineal")).toHaveLength(1);
+    expect(filterPublicationRecords(postData.posts, "", "von neumann")).toHaveLength(1);
+    expect(filterPublicationRecords(postData.posts, "No existe")).toHaveLength(0);
+  });
+
+  it("marca una sola sección activa y enlaza con la portada", async () => {
     const { document, dom } = await createPage();
     const activeTabs = document.querySelectorAll(
       '.site-tabs a[aria-current="page"]',
@@ -74,10 +121,8 @@ describe("auditoría DOM y accesibilidad", () => {
 
     expect(activeTabs).toHaveLength(1);
     const activeTab = activeTabs[0];
-    expect(activeTab.textContent.trim()).toBe("Ensayos");
-    expect(
-      document.getElementById(activeTab.getAttribute("href").slice(1)),
-    ).not.toBeNull();
+    expect(activeTab.textContent.trim()).toBe("Inicio");
+    expect(activeTab.getAttribute("href")).toBe("index.html");
     dom.window.close();
   });
 

@@ -6,6 +6,7 @@ import {
   FEATURED_PROJECTS,
   renderProjects,
 } from "../js/projects-grid.js";
+import { initializeEditorialInteractions } from "../js/editorial-interactions.js";
 import { renderPosts } from "../js/content-engine.js";
 import { filterProjectRecords } from "../js/portfolio-page.js";
 import { filterPublicationRecords } from "../js/publication-pages.js";
@@ -88,13 +89,20 @@ describe("auditoría DOM y accesibilidad", () => {
     };
 
     for (const foreground of [variables.ink, variables.muted, variables.accent]) {
-      for (const background of [variables.paper, variables["paper-shade"], "#ffffff"]) {
+      for (const background of [
+        variables.paper,
+        variables["paper-shade"],
+        variables["paper-blue"],
+        variables["paper-sand"],
+        "#ffffff",
+      ]) {
         expect(
           ratio(foreground, background),
           `${foreground} on ${background}`,
         ).toBeGreaterThanOrEqual(7);
       }
     }
+    expect(ratio(variables.paper, variables.accent)).toBeGreaterThanOrEqual(7);
   });
 
   it("aplica filtros funcionales a proyectos y publicaciones", async () => {
@@ -206,6 +214,84 @@ describe("auditoría DOM y accesibilidad", () => {
     ).toThrow(/URL de repositorio no válida/);
     expect(projectGrid.textContent).toBe(originalContent);
     expect(() => renderProjects([], projectGrid)).toThrow(/al menos un repositorio/);
+    dom.window.close();
+  });
+
+  it("muestra el progreso de lectura y resalta el índice activo", () => {
+    const dom = new JSDOM(`
+      <body>
+        <nav class="page-index">
+          <a href="#projects">Proyectos</a>
+        </nav>
+        <main>
+          <section id="projects">Casos</section>
+        </main>
+      </body>
+    `);
+    const { document } = dom.window;
+    const { window } = dom;
+    const observers = [];
+
+    class TestIntersectionObserver {
+      constructor(callback, options) {
+        this.callback = callback;
+        this.options = options;
+        this.targets = [];
+        observers.push(this);
+      }
+
+      observe(target) {
+        this.targets.push(target);
+      }
+
+      disconnect() {}
+    }
+
+    Object.defineProperty(window, "IntersectionObserver", {
+      configurable: true,
+      value: TestIntersectionObserver,
+    });
+    Object.defineProperty(window, "innerHeight", {
+      configurable: true,
+      value: 100,
+    });
+    Object.defineProperty(window, "scrollY", {
+      configurable: true,
+      writable: true,
+      value: 0,
+    });
+    Object.defineProperty(document.documentElement, "scrollHeight", {
+      configurable: true,
+      value: 1100,
+    });
+    Object.defineProperty(window, "requestAnimationFrame", {
+      configurable: true,
+      value: (callback) => {
+        callback();
+        return 1;
+      },
+    });
+
+    const dispose = initializeEditorialInteractions(document, window);
+    const progress = document.querySelector(".reading-progress > span");
+    const indexLink = document.querySelector('.page-index a[href="#projects"]');
+    expect(progress.style.transform).toBe("scaleX(0)");
+
+    window.scrollY = 500;
+    window.dispatchEvent(new window.Event("scroll"));
+    expect(progress.style.transform).toBe("scaleX(0.5)");
+
+    observers[0].callback([
+      {
+        target: document.getElementById("projects"),
+        isIntersecting: true,
+        boundingClientRect: { top: 0 },
+      },
+    ]);
+    expect(indexLink.getAttribute("aria-current")).toBe("location");
+
+    dispose();
+    expect(document.querySelector(".reading-progress")).toBeNull();
     dom.window.close();
   });
 });

@@ -9,7 +9,7 @@ import {
 import { renderPosts } from "../js/content-engine.js";
 
 const pageUrl = new URL("../index.html", import.meta.url);
-const stylesheetUrl = new URL("../css/style.css", import.meta.url);
+const stylesheetUrl = new URL("../css/editorial.css", import.meta.url);
 const postUrl = new URL(
   "../content/posts/2026-12-01-arquitectura-editorial.md",
   import.meta.url,

@@ -149,7 +149,7 @@ button:focus-visible,
   content: "";
 }
 
-.page-layout {
+.profile-layout {
   display: grid;
   max-width: var(--page-width);
   grid-template-columns: 14rem minmax(0, 1fr);
@@ -467,7 +467,7 @@ button:focus-visible,
     padding-inline: 1.25rem;
   }
 
-  .page-layout {
+  .profile-layout {
     grid-template-columns: minmax(0, 1fr);
     gap: 1.75rem;
     padding: 2rem 1.25rem 3.5rem;

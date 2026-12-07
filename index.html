@@ -34,6 +34,7 @@
           <li><a href="blog.html">Ensayos</a></li>
           <li><a href="categorias.html">Archivo</a></li>
           <li><a href="radar.html">Radar</a></li>
+          <li><a href="credenciales.html">Credenciales</a></li>
         </ul>
       </nav>
     </header>
@@ -112,10 +113,30 @@
               <dd>Algoritmos, programación, bases de datos y lógica aplicada</dd>
             </div>
             <div>
-              <dt>Credenciales técnicas</dt>
+              <dt>Insignias destacadas</dt>
               <dd>Microsoft Cyber Genius 1.0 · Kusto Detective Agency Gold Star</dd>
             </div>
           </dl>
+        </section>
+
+        <section id="credenciales" aria-labelledby="credentials-title">
+          <header class="section-header">
+            <h2 id="credentials-title">Insignias verificadas</h2>
+            <p>Selección de credenciales técnicas de Microsoft y Azure Data Explorer.</p>
+          </header>
+          <p
+            class="content-status"
+            data-credentials-status
+            aria-live="polite"
+            aria-atomic="true"
+            role="status"
+          ></p>
+          <ol
+            class="credential-grid"
+            data-credential-showcase="kusto-gold-star,cyber-genius,kusto-fabric-special"
+            aria-label="Credenciales destacadas"
+          ></ol>
+          <p><a href="credenciales.html">Ver insignias por categoría y perfil Credly</a></p>
         </section>
       </div>
 
@@ -127,6 +148,7 @@
             <li><a href="#proyectos"><span class="section-index">02</span>Proyectos</a></li>
             <li><a href="#ensayos"><span class="section-index">03</span>Ensayos</a></li>
             <li><a href="#experiencia"><span class="section-index">04</span>Experiencia</a></li>
+            <li><a href="#credenciales"><span class="section-index">05</span>Credenciales</a></li>
           </ol>
         </nav>
         <section class="rail-section" aria-labelledby="stack-title">
@@ -163,6 +185,7 @@
     </footer>
 
     <script type="module" src="js/editorial-interactions.js"></script>
+    <script type="module" src="js/credentials-page.js"></script>
     <script type="module" src="js/projects-grid.js"></script>
     <script type="module" src="js/content-engine.js"></script>
   </body>

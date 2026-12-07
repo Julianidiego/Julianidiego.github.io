@@ -142,7 +142,7 @@ test("el catálogo publica cinco fichas técnicas completas sin métricas invent
 });
 
 test("las páginas editoriales principales comparten estilos y navegación", async () => {
-  const pages = ["index.html", "portfolio.html", "blog.html", "categorias.html", "radar.html"];
+  const pages = ["index.html", "portfolio.html", "blog.html", "categorias.html", "radar.html", "credenciales.html"];
   for (const page of pages) {
     const html = await readFile(new URL(`../${page}`, import.meta.url), "utf8");
     assert.match(html, /<html lang="es">/);
@@ -165,7 +165,7 @@ test("la portada presenta navegación, experiencia profesional y responsividad",
     "utf8",
   );
 
-  for (const section of ["ensayos", "proyectos", "experiencia"]) {
+  for (const section of ["ensayos", "proyectos", "experiencia", "credenciales"]) {
     assert.match(html, new RegExp(`href="#${section}"`));
     assert.match(html, new RegExp(`id="${section}"`));
   }

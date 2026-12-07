@@ -7,6 +7,10 @@ import {
   renderProjects,
 } from "../js/projects-grid.js";
 import { initializeEditorialInteractions } from "../js/editorial-interactions.js";
+import {
+  filterCredentialsByCategory,
+  renderCredentialRecords,
+} from "../js/credentials-page.js";
 import { renderPosts } from "../js/content-engine.js";
 import { filterProjectRecords } from "../js/portfolio-page.js";
 import { filterPublicationRecords } from "../js/publication-pages.js";
@@ -119,6 +123,40 @@ describe("auditoría DOM y accesibilidad", () => {
     expect(filterPublicationRecords(postData.posts, "Álgebra lineal")).toHaveLength(1);
     expect(filterPublicationRecords(postData.posts, "", "von neumann")).toHaveLength(1);
     expect(filterPublicationRecords(postData.posts, "No existe")).toHaveLength(0);
+  });
+
+  it("muestra sólo credenciales Microsoft verificables y agrupa por categoría", async () => {
+    const catalog = JSON.parse(
+      await readFile(new URL("../data/credentials.json", import.meta.url), "utf8"),
+    );
+    const dom = new JSDOM("<ol></ol>");
+    const list = dom.window.document.querySelector("ol");
+
+    expect(catalog.credentials).toHaveLength(5);
+    expect(
+      catalog.credentials.every((credential) =>
+        ["Microsoft", "Microsoft Azure Data Explorer"].includes(credential.issuer),
+      ),
+    ).toBe(true);
+    expect(filterCredentialsByCategory(catalog.credentials, "Análisis de datos"))
+      .toHaveLength(3);
+    expect(filterCredentialsByCategory(catalog.credentials, "Premios Kusto"))
+      .toHaveLength(1);
+    expect(filterCredentialsByCategory(catalog.credentials, "Insignias Microsoft"))
+      .toHaveLength(1);
+
+    const injectedRecord = {
+      ...catalog.credentials[0],
+      summary: 'Texto <img src=x onerror="alert(1)">',
+    };
+    renderCredentialRecords([injectedRecord], list);
+
+    expect(list.querySelectorAll(".credential-card")).toHaveLength(1);
+    expect(list.querySelector("img, svg")).toBeNull();
+    expect(list.textContent).toContain(injectedRecord.summary);
+    expect(list.querySelector("a")?.getAttribute("href"))
+      .toBe("https://www.credly.com/users/julianidiego");
+    dom.window.close();
   });
 
   it("marca una sola sección activa y enlaza con la portada", async () => {

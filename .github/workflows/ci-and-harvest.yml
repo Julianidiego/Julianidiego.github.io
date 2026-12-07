@@ -1,0 +1,65 @@
+name: CI and idea harvest
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "23 10 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Frontend and harvester tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Node dependencies
+        run: npm ci
+      - name: Run frontend tests
+        run: npm test
+      - name: Run harvester unit tests
+        run: python -m unittest discover -s tests -p 'test_*.py' -v
+
+  harvest:
+    name: Curate public ideas
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run respectful RSS harvester
+        run: python scripts/idea_harvester.py
+      - name: Commit only when new ideas were added
+        run: |
+          if git diff --quiet -- data/ideas-feed.json; then
+            echo "No new ideas; nothing to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/ideas-feed.json
+          git commit -m "Update curated idea feed"
+          git push

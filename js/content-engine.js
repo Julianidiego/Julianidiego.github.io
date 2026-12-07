@@ -8,6 +8,7 @@
  * @property {string} summary
  * @property {string} slug
  * @property {string} content
+ * @property {string} readingTime
  */
 
 /**
@@ -38,7 +39,8 @@
  */
 
 const REQUIRED_FIELDS = ["title", "date", "category", "summary", "slug"];
-const DEFAULT_POSTS_URL = new URL("../content/posts/", import.meta.url);
+const OPTIONAL_FIELDS = ["reading_time"];
+const DEFAULT_POSTS_URL = new URL("../posts/", import.meta.url);
 
 /**
  * Parses a deliberately strict YAML frontmatter subset and the Markdown body.
@@ -75,7 +77,7 @@ export function parsePost(source) {
     }
 
     const [, field, rawValue] = fieldMatch;
-    if (!REQUIRED_FIELDS.includes(field)) {
+    if (!REQUIRED_FIELDS.includes(field) && !OPTIONAL_FIELDS.includes(field)) {
       throw new Error(`Campo YAML no permitido: ${field}.`);
     }
     if (Object.hasOwn(metadata, field)) {
@@ -96,6 +98,12 @@ export function parsePost(source) {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(metadata.slug)) {
     throw new Error("El campo slug solo puede contener minúsculas, números y guiones.");
   }
+  if (
+    metadata.reading_time &&
+    !/^\d+\s+min$/.test(metadata.reading_time)
+  ) {
+    throw new Error("El campo reading_time debe usar el formato 'N min'.");
+  }
 
   return {
     title: metadata.title,
@@ -104,6 +112,7 @@ export function parsePost(source) {
     summary: metadata.summary,
     slug: metadata.slug,
     content: match[2].trim(),
+    readingTime: metadata.reading_time ?? "",
   };
 }
 
@@ -312,7 +321,8 @@ function renderPost(post, document) {
   date.dateTime = post.date;
   date.textContent = post.date;
   const readingTime = document.createElement("span");
-  readingTime.textContent = `${estimateReadingTime(post.content)} min de lectura`;
+  readingTime.textContent =
+    `${post.readingTime || `${estimateReadingTime(post.content)} min`} de lectura`;
 
   metadata.append(category, separator, date, readingSeparator, readingTime);
   header.append(metadata, title);
@@ -472,7 +482,7 @@ function renderMarkdownBody(markdown, container, document) {
  * @returns {void}
  */
 function appendInlineMarkdown(source, container, document) {
-  const pattern = /(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g;
+  const pattern = /(\[[^\]]+\]\([^)]+\)|\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g;
   let previousIndex = 0;
   let match = pattern.exec(source);
 
@@ -484,6 +494,30 @@ function appendInlineMarkdown(source, container, document) {
   while (match) {
     appendInlineText(source.slice(previousIndex, match.index), container, document);
     const token = match[0];
+    const markdownLink = /^\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)$/.exec(token);
+    if (token.startsWith("[")) {
+      try {
+        const url = markdownLink ? new URL(markdownLink[2]) : null;
+        if (markdownLink && url && (
+          (url.protocol === "https:" || url.protocol === "http:") &&
+          url.username === "" &&
+          url.password === ""
+        )) {
+          const anchor = document.createElement("a");
+          anchor.href = url.href;
+          anchor.rel = "noopener noreferrer";
+          anchor.textContent = markdownLink[1];
+          container.append(anchor);
+        } else {
+          appendInlineText(token, container, document);
+        }
+      } catch {
+        appendInlineText(token, container, document);
+      }
+      previousIndex = match.index + token.length;
+      match = pattern.exec(source);
+      continue;
+    }
     const element = document.createElement(
       token.startsWith("**") ? "strong" : token.startsWith("*") ? "em" : "code",
     );

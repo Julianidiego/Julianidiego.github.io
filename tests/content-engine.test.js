@@ -99,7 +99,63 @@ test("el ensayo fechado renderiza fecha, categoría y tiempo estimado", async ()
   assert.equal(metadata.children[4].textContent, "1 min de lectura");
 });
 
-test("la página presenta navegación de perfil accesible y feed responsivo", async () => {
+test("las tres publicaciones nuevas cumplen el esquema y el manifiesto", async () => {
+  const manifest = JSON.parse(
+    await readFile(new URL("../data/posts.json", import.meta.url), "utf8"),
+  );
+  assert.equal(manifest.posts.length, 3);
+
+  for (const entry of manifest.posts) {
+    const source = await readFile(
+      new URL(`../posts/${entry.file}`, import.meta.url),
+      "utf8",
+    );
+    const post = parsePost(source);
+    assert.equal(post.slug, entry.slug);
+    assert.equal(post.title, entry.title);
+    assert.equal(post.date, entry.date);
+    assert.equal(post.category, entry.category);
+    assert.equal(post.summary, entry.summary);
+    assert.equal(post.readingTime, entry.readingTime);
+    assert.ok(post.content.split(/\s+/).length > 350);
+  }
+});
+
+test("el catálogo publica cinco fichas técnicas completas sin métricas inventadas", async () => {
+  const catalog = JSON.parse(
+    await readFile(new URL("../data/projects.json", import.meta.url), "utf8"),
+  );
+  assert.equal(catalog.schemaVersion, 1);
+  assert.equal(catalog.projects.length, 5);
+  for (const project of catalog.projects) {
+    assert.ok(project.id);
+    assert.ok(project.architecture);
+    assert.ok(project.problem);
+    assert.ok(project.decisions.length > 0);
+    assert.ok(project.technologies.length > 0);
+    assert.ok(project.year);
+    assert.ok(project.status);
+    assert.ok(project.metrics);
+    assert.ok(project.links.length > 0);
+  }
+  assert.match(catalog.projects[0].metrics, /No se publican métricas/);
+});
+
+test("las páginas editoriales principales comparten estilos y navegación", async () => {
+  const pages = ["index.html", "portfolio.html", "blog.html", "categorias.html", "radar.html"];
+  for (const page of pages) {
+    const html = await readFile(new URL(`../${page}`, import.meta.url), "utf8");
+    assert.match(html, /<html lang="es">/);
+    assert.match(html, /href="css\/editorial\.css"/);
+    assert.match(html, /<main\b[^>]*id="contenido"/);
+    assert.match(html, /<h1\b/);
+    for (const target of pages) {
+      assert.match(html, new RegExp(`href="${target}"`));
+    }
+  }
+});
+
+test("la portada presenta navegación, experiencia profesional y responsividad", async () => {
   const html = await readFile(
     new URL("../index.html", import.meta.url),
     "utf8",
@@ -109,25 +165,25 @@ test("la página presenta navegación de perfil accesible y feed responsivo", as
     "utf8",
   );
 
-  for (const section of ["ensayos", "proyectos", "sobre-mi"]) {
+  for (const section of ["ensayos", "proyectos", "experiencia"]) {
     assert.match(html, new RegExp(`href="#${section}"`));
     assert.match(html, new RegExp(`id="${section}"`));
   }
-  assert.match(html, /aria-current="page">Ensayos/);
-  assert.match(html, /<main class="profile-layout" id="contenido">/);
+  assert.match(html, /aria-current="page">Inicio/);
+  assert.match(html, /<main class="page-layout" id="contenido">/);
   assert.match(html, /<aside class="editorial-rail"[^>]*>/);
   assert.match(html, /<nav class="page-index"[^>]*>/);
   assert.match(html, /<aside class="margin-note">/);
   assert.ok(html.indexOf('class="profile-intro"') < html.indexOf('id="ensayos"'));
-  assert.match(html, /id="intro-title">Tecnología, sistemas y escritura/);
+  assert.match(html, /id="intro-title">Sistemas útiles empiezan con datos confiables/);
   assert.match(html, /href="css\/editorial\.css"/);
-  assert.match(stylesheet, /\.profile-layout\s*\{[^}]*7fr\)[^}]*3fr\)/s);
+  assert.match(stylesheet, /\.page-layout\s*\{[^}]*7fr\)[^}]*3fr\)/s);
   assert.match(stylesheet, /\.profile-intro\s*\{[^}]*border-bottom:\s*3px double/s);
   assert.match(stylesheet, /\.essay\s*\{[^}]*border-top:\s*1px solid/s);
   assert.match(stylesheet, /\.essay-body > p:first-of-type::first-letter/);
   assert.match(stylesheet, /\.colophon\s*\{[^}]*border-top:\s*3px double/s);
   assert.match(stylesheet, /--accent:\s*#003366/);
-  assert.match(stylesheet, /@media \(max-width: 52rem\)\s*\{[\s\S]*?\.profile-layout\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\)/);
+  assert.match(stylesheet, /@media \(max-width: 54rem\)\s*\{[\s\S]*?\.page-layout\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\)/);
 });
 
 test("estimateReadingTime cuenta palabras Unicode y redondea a minutos", () => {
@@ -136,18 +192,18 @@ test("estimateReadingTime cuenta palabras Unicode y redondea a minutos", () => {
   assert.equal(estimateReadingTime(`${"palabra ".repeat(200)}fin`), 2);
 });
 
-test("loadPost resuelve el archivo desde content/posts/", async () => {
+test("loadPost resuelve artículos desde posts/", async () => {
   const source = await readFile(
-    new URL("../content/posts/primer-articulo-de-prueba.md", import.meta.url),
+    new URL("../posts/post-1.md", import.meta.url),
     "utf8",
   );
   const fetchImpl = async (url) => {
-    assert.ok(url.pathname.endsWith("/content/posts/primer-articulo-de-prueba.md"));
+    assert.ok(url.pathname.endsWith("/posts/post-1.md"));
     return { ok: true, status: 200, text: async () => source };
   };
 
-  const post = await loadPost("primer-articulo-de-prueba", { fetchImpl });
-  assert.equal(post.slug, "primer-articulo-de-prueba");
+  const post = await loadPost("post-1", { fetchImpl });
+  assert.equal(post.slug, "post-1");
 });
 
 test("parsePost rechaza frontmatter ausente o malformado", () => {
@@ -333,6 +389,33 @@ test("renderPosts interpreta énfasis en línea sin inyectar HTML", async () => 
   assert.equal(findByTag(article, "SCRIPT"), undefined);
 });
 
+test("renderPosts solo convierte enlaces HTTPS válidos y mantiene esquemas activos como texto", async () => {
+  const document = new FakeDocument();
+  const container = new FakeElement("div", document);
+  const statusElement = new FakeElement("p", document);
+  const source = VALID_POST.replace(
+    'Contenido <script>alert("x")</script> & caracteres Unicode: ñ.',
+    "[Fuente segura](https://example.test/referencia) y [enlace rechazado](javascript:alert(1)).",
+  );
+  const fetchImpl = async () => ({
+    ok: true,
+    status: 200,
+    text: async () => source,
+  });
+
+  await renderPosts(["articulo-prueba"], container, statusElement, {
+    baseUrl: new URL("https://example.test/posts/"),
+    fetchImpl,
+  });
+
+  const article = container.children[0];
+  const links = findAllByTag(article, "A");
+  assert.equal(links.length, 1);
+  assert.equal(links[0].href, "https://example.test/referencia");
+  assert.equal(links[0].rel, "noopener noreferrer");
+  assert.match(collectText(article), /javascript:alert/);
+});
+
 test("los artículos son tabulables en orden y muestran foco visible", async () => {
   const document = new FakeDocument();
   const container = new FakeElement("div", document);
@@ -362,10 +445,10 @@ test("los artículos son tabulables en orden y muestran foco visible", async () 
   assert.deepEqual(container.children.map((article) => article.tabIndex), [0, 0]);
   assert.deepEqual(container.children.map((article) => article.id), ["primero", "segundo-articulo"]);
   const stylesheet = await readFile(
-    new URL("../css/style.css", import.meta.url),
+    new URL("../css/editorial.css", import.meta.url),
     "utf8",
   );
-  assert.match(stylesheet, /\.essay:focus-visible\s*\{[^}]*outline:/s);
+  assert.match(stylesheet, /\[tabindex\]:focus-visible\s*\{[^}]*outline:/s);
 });
 
 test("renderPosts expone el estado de carga mientras espera la respuesta", async () => {
@@ -595,6 +678,22 @@ function findByTag(element, tagName) {
     }
   }
   return undefined;
+}
+
+/**
+ * @param {FakeElement} element
+ * @param {string} tagName
+ * @returns {FakeElement[]}
+ */
+function findAllByTag(element, tagName) {
+  const results = [];
+  for (const child of element.children) {
+    if (child.tagName === tagName) {
+      results.push(child);
+    }
+    results.push(...findAllByTag(child, tagName));
+  }
+  return results;
 }
 
 /**

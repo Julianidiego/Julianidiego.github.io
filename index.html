@@ -16,8 +16,21 @@
 
     <header class="site-header">
       <div class="site-masthead">
-        <a class="site-name" href="index.html">Julianidiego</a>
-        <p class="site-kicker">Cuaderno de tecnología, sistemas e ideas</p>
+        <div class="publication-brand">
+          <p class="publication-mark">BOLETÍN TÉCNICO <span aria-hidden="true">/</span> 01</p>
+          <a class="site-name" href="index.html">Julianidiego</a>
+          <p class="site-kicker">Ensayos y proyectos de ingeniería</p>
+        </div>
+        <dl class="edition-meta" aria-label="Datos de edición">
+          <div>
+            <dt>Formato</dt>
+            <dd>Cuaderno digital</dd>
+          </div>
+          <div>
+            <dt>Número</dt>
+            <dd class="tabular-numbers">01 · Edición continua</dd>
+          </div>
+        </dl>
       </div>
       <nav class="site-tabs" aria-label="Secciones del perfil">
         <ul>
@@ -29,21 +42,9 @@
     </header>
 
     <main class="profile-layout" id="contenido">
-      <aside class="page-index" aria-label="Índice de esta página">
-        <p class="eyebrow">Índice</p>
-        <nav aria-label="Índice del contenido">
-          <ol>
-            <li><a href="#manifiesto"><span class="section-index">01</span>Presentación</a></li>
-            <li><a href="#ensayos"><span class="section-index">02</span>Ensayos</a></li>
-            <li><a href="#proyectos"><span class="section-index">03</span>Proyectos</a></li>
-            <li><a href="#sobre-mi"><span class="section-index">04</span>Perfil</a></li>
-          </ol>
-        </nav>
-      </aside>
-
       <div class="feed">
         <section class="profile-intro" id="manifiesto" aria-labelledby="intro-title">
-          <p class="profile-intro-label">Cuaderno abierto</p>
+          <p class="profile-intro-label">Presentación <span class="tabular-numbers">/ 01</span></p>
           <h1 id="intro-title">Tecnología, sistemas y escritura</h1>
           <p>
             Un espacio de trabajo para reunir proyectos de software, sistemas de
@@ -109,7 +110,69 @@
           </dl>
         </section>
       </div>
+
+      <aside class="editorial-rail" aria-label="Índice y datos editoriales">
+        <nav class="page-index" aria-label="Índice de esta página">
+          <p class="eyebrow">Índice de contenidos</p>
+          <ol>
+            <li><a href="#manifiesto"><span class="section-index">01</span>Presentación</a></li>
+            <li><a href="#ensayos"><span class="section-index">02</span>Ensayos</a></li>
+            <li><a href="#proyectos"><span class="section-index">03</span>Proyectos</a></li>
+            <li><a href="#sobre-mi"><span class="section-index">04</span>Perfil</a></li>
+          </ol>
+        </nav>
+
+        <section class="rail-section" aria-labelledby="edition-title">
+          <h2 id="edition-title">Ficha editorial</h2>
+          <dl class="rail-metadata">
+            <div>
+              <dt>Publicación</dt>
+              <dd>Cuaderno técnico personal</dd>
+            </div>
+            <div>
+              <dt>Edición</dt>
+              <dd class="tabular-numbers">01 / abierta</dd>
+            </div>
+            <div>
+              <dt>Soporte</dt>
+              <dd>HTML, CSS y JavaScript</dd>
+            </div>
+          </dl>
+        </section>
+
+        <aside class="margin-note">
+          <p class="eyebrow">Nota al margen</p>
+          <p>Un archivo de trabajo para documentar sistemas, herramientas y preguntas que merecen más espacio.</p>
+        </aside>
+
+        <section class="rail-section" id="radar" aria-labelledby="radar-title">
+          <h2 id="radar-title">En el radar</h2>
+          <p>Ideas, lecturas y referencias en preparación para próximos ensayos.</p>
+          <p class="radar-status"><span aria-hidden="true">—</span> Bitácora editorial</p>
+        </section>
+      </aside>
     </main>
+
+    <footer class="colophon">
+      <div class="colophon-inner">
+        <p class="eyebrow">Colofón</p>
+        <h2>Acerca de esta publicación</h2>
+        <div class="colophon-grid">
+          <p>
+            Edición, escritura y desarrollo por Julianidiego. Un cuaderno
+            independiente para proyectos técnicos, ensayos e ideas en curso.
+          </p>
+          <p>
+            Publicación estática construida con HTML semántico, CSS y JavaScript
+            nativo, alojada en GitHub Pages. Sin seguimiento ni recursos visuales
+            de terceros.
+          </p>
+          <p class="colophon-version tabular-numbers">
+            Sistema editorial <span>·</span> Versión 01
+          </p>
+        </div>
+      </div>
+    </footer>
 
     <script type="module" src="js/projects-grid.js"></script>
     <script type="module" src="js/content-engine.js"></script>

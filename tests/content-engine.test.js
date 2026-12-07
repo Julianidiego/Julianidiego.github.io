@@ -115,12 +115,17 @@ test("la página presenta navegación de perfil accesible y feed responsivo", as
   }
   assert.match(html, /aria-current="page">Ensayos/);
   assert.match(html, /<main class="profile-layout" id="contenido">/);
-  assert.match(html, /<aside class="page-index"[^>]*>/);
+  assert.match(html, /<aside class="editorial-rail"[^>]*>/);
+  assert.match(html, /<nav class="page-index"[^>]*>/);
+  assert.match(html, /<aside class="margin-note">/);
   assert.ok(html.indexOf('class="profile-intro"') < html.indexOf('id="ensayos"'));
   assert.match(html, /id="intro-title">Tecnología, sistemas y escritura/);
   assert.match(html, /href="css\/editorial\.css"/);
-  assert.match(stylesheet, /\.profile-intro\s*\{[^}]*border-bottom:\s*1px solid/s);
+  assert.match(stylesheet, /\.profile-layout\s*\{[^}]*7fr\)[^}]*3fr\)/s);
+  assert.match(stylesheet, /\.profile-intro\s*\{[^}]*border-bottom:\s*3px double/s);
   assert.match(stylesheet, /\.essay\s*\{[^}]*border-top:\s*1px solid/s);
+  assert.match(stylesheet, /\.essay-body > p:first-of-type::first-letter/);
+  assert.match(stylesheet, /\.colophon\s*\{[^}]*border-top:\s*3px double/s);
   assert.match(stylesheet, /--accent:\s*#003366/);
   assert.match(stylesheet, /@media \(max-width: 52rem\)\s*\{[\s\S]*?\.profile-layout\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\)/);
 });

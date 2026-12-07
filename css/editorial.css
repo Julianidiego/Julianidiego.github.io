@@ -66,7 +66,7 @@ button:focus-visible,
 }
 
 .site-header {
-  border-bottom: 1px solid var(--rule);
+  border-bottom: 3px double var(--rule);
 }
 
 .site-masthead,
@@ -78,18 +78,38 @@ button:focus-visible,
 
 .site-masthead {
   display: flex;
-  min-height: 5.25rem;
-  align-items: baseline;
+  min-height: 7rem;
+  align-items: end;
   justify-content: space-between;
   gap: 1rem 2rem;
-  padding-block: 1rem;
+  padding-block: 1.25rem;
+}
+
+.publication-brand {
+  display: grid;
+  justify-items: start;
+  gap: 0.1rem;
+}
+
+.publication-mark {
+  margin: 0 0 0.35rem;
+  color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+}
+
+.publication-mark span {
+  color: var(--accent);
 }
 
 .site-name {
   color: var(--ink);
-  font-size: 1.25rem;
+  font-size: 1.7rem;
   font-weight: 700;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
   text-decoration: none;
 }
 
@@ -105,9 +125,44 @@ button:focus-visible,
 }
 
 .site-kicker {
-  margin: 0;
+  margin: 0.25rem 0 0;
   color: var(--muted);
   font-size: 0.875rem;
+}
+
+.edition-meta {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  text-align: right;
+}
+
+.edition-meta div {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 0.25rem 0.8rem;
+}
+
+.edition-meta dt,
+.edition-meta dd {
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+  font-size: 0.76rem;
+}
+
+.edition-meta dt {
+  color: var(--muted);
+}
+
+.edition-meta dd {
+  font-weight: 700;
+}
+
+.tabular-numbers,
+.essay-meta time,
+.article-meta time,
+.section-index {
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 .site-tabs {
@@ -152,27 +207,17 @@ button:focus-visible,
 .profile-layout {
   display: grid;
   max-width: var(--page-width);
-  grid-template-columns: 14rem minmax(0, 1fr);
-  gap: clamp(2rem, 5vw, 4.5rem);
+  grid-template-columns: minmax(0, 7fr) minmax(15rem, 3fr);
+  gap: clamp(1.75rem, 4vw, 3rem);
   margin-inline: auto;
-  padding: 2.75rem 2rem 5rem;
+  padding: 2.75rem 2rem 4rem;
 }
 
-.page-index {
+.editorial-rail {
   align-self: start;
   min-width: 0;
-  padding-right: 1.5rem;
-  border-right: 1px solid var(--rule);
-}
-
-.eyebrow,
-.profile-intro-label {
-  margin: 0 0 0.65rem;
-  color: var(--muted);
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.045em;
-  text-transform: uppercase;
+  padding-left: 1.5rem;
+  border-left: 1px solid var(--rule);
 }
 
 .page-index ol {
@@ -193,9 +238,90 @@ button:focus-visible,
 }
 
 .section-index {
-  margin-right: 0.45rem;
+  display: inline-block;
+  min-width: 1.65rem;
+  margin-right: 0.35rem;
   color: var(--muted);
   font-size: 0.78rem;
+}
+
+.rail-section {
+  margin-top: 1.75rem;
+  padding-top: 1rem;
+  border-top: 1px solid #b0b0b0;
+}
+
+.rail-section h2,
+.colophon h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+.rail-metadata {
+  display: grid;
+  gap: 0.8rem;
+  margin: 1rem 0 0;
+}
+
+.rail-metadata div {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.rail-metadata dt {
+  color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.rail-metadata dd {
+  margin: 0;
+  font-size: 0.92rem;
+}
+
+.margin-note {
+  margin-top: 1.75rem;
+  padding: 0.25rem 0 0.25rem 1rem;
+  border-left: 2px solid var(--accent);
+}
+
+.margin-note .eyebrow {
+  margin-bottom: 0.35rem;
+}
+
+.margin-note p:last-child {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-style: italic;
+  line-height: 1.5;
+}
+
+.rail-section > p {
+  margin: 0.65rem 0 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.rail-section .radar-status {
+  color: var(--ink);
+  font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+  font-size: 0.75rem;
+}
+
+.eyebrow,
+.profile-intro-label {
+  margin: 0 0 0.65rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
 }
 
 .feed {
@@ -204,7 +330,7 @@ button:focus-visible,
 
 .profile-intro {
   padding-bottom: 2rem;
-  border-bottom: 1px solid var(--rule);
+  border-bottom: 3px double var(--rule);
 }
 
 .profile-intro h1 {
@@ -225,7 +351,7 @@ button:focus-visible,
 
 .feed > section:not(.profile-intro) {
   padding: 2rem 0;
-  border-bottom: 1px solid var(--rule);
+  border-bottom: 3px double var(--rule);
 }
 
 .section-header {
@@ -260,6 +386,15 @@ button:focus-visible,
   padding: 1.25rem 0;
   border-top: 1px solid #b0b0b0;
   font-family: Georgia, "Times New Roman", serif;
+}
+
+.essay-body > p:first-of-type::first-letter,
+.article-body > p:first-of-type::first-letter {
+  float: left;
+  margin: 0.08em 0.12em 0 0;
+  color: var(--accent);
+  font-size: 3.8em;
+  line-height: 0.78;
 }
 
 .essay > * {
@@ -451,6 +586,47 @@ button:focus-visible,
   overflow-wrap: anywhere;
 }
 
+.colophon {
+  border-top: 3px double var(--rule);
+  background: #f0efec;
+}
+
+.colophon-inner {
+  max-width: var(--page-width);
+  margin-inline: auto;
+  padding: 2rem;
+}
+
+.colophon h2 {
+  margin-top: 0.25rem;
+}
+
+.colophon-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 1rem 2rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #b0b0b0;
+}
+
+.colophon-grid p {
+  max-width: 48ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.colophon-grid .colophon-version {
+  font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+  font-size: 0.76rem;
+  text-align: right;
+}
+
+.colophon-version span {
+  color: var(--accent);
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -473,15 +649,18 @@ button:focus-visible,
     padding: 2rem 1.25rem 3.5rem;
   }
 
-  .page-index {
-    padding: 0 0 1rem;
-    border-right: 0;
-    border-bottom: 1px solid var(--rule);
+  .editorial-rail {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 1.5rem;
+    padding: 1.5rem 0 0;
+    border-top: 3px double var(--rule);
+    border-left: 0;
   }
 
-  .page-index ol {
-    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-    gap: 0.25rem 1rem;
+  .rail-section,
+  .margin-note {
+    margin-top: 0;
   }
 
   .project-card {
@@ -507,6 +686,16 @@ button:focus-visible,
     gap: 0.15rem;
   }
 
+  .edition-meta {
+    grid-template-columns: repeat(2, auto);
+    text-align: left;
+  }
+
+  .edition-meta div {
+    grid-template-columns: auto;
+    gap: 0.1rem;
+  }
+
   .site-tabs ul {
     gap: 0 1.25rem;
   }
@@ -521,6 +710,18 @@ button:focus-visible,
 
   .section-header p {
     margin-top: 0.35rem;
+  }
+
+  .colophon-inner {
+    padding: 1.5rem 1.25rem;
+  }
+
+  .colophon-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .colophon-grid .colophon-version {
+    text-align: left;
   }
 }
 

@@ -2,14 +2,18 @@
 
 from __future__ import annotations
 
+import io
 import json
 import tempfile
 import unittest
+import urllib.error
 from pathlib import Path
 from typing import Mapping
+from unittest.mock import patch
 
 from scripts.idea_harvester import (
     FEED_URL,
+    MAX_RESPONSE_BYTES,
     SOURCE_PAGE,
     HttpResponse,
     HarvesterError,
@@ -19,6 +23,7 @@ from scripts.idea_harvester import (
     estimate_reading_time,
     extract_keywords,
     parse_feed,
+    urllib_transport,
 )
 
 
@@ -213,6 +218,48 @@ class IdeaHarvesterTests(unittest.TestCase):
 
         with self.assertRaisesRegex(HarvesterError, "excede el límite"):
             IdeaHarvester(self.output_path, transport=transport).fetch(FEED_URL)
+
+    def test_urllib_transport_bounds_success_and_http_error_body_reads(self) -> None:
+        oversized_body = b"x" * (MAX_RESPONSE_BYTES + 100)
+
+        class FakeResponse(io.BytesIO):
+            status = 200
+            headers = {"Content-Type": "application/rss+xml"}
+
+            def __init__(self, body: bytes) -> None:
+                super().__init__(body)
+                self.bytes_read = 0
+
+            def read(self, size: int = -1) -> bytes:
+                chunk = super().read(size)
+                self.bytes_read += len(chunk)
+                return chunk
+
+        successful_response = FakeResponse(oversized_body)
+        with patch(
+            "scripts.idea_harvester.urllib.request.urlopen",
+            return_value=successful_response,
+        ):
+            result = urllib_transport(FEED_URL, {}, 1.0)
+
+        self.assertEqual(len(result.body), MAX_RESPONSE_BYTES + 1)
+        self.assertEqual(successful_response.bytes_read, MAX_RESPONSE_BYTES + 1)
+
+        http_error = urllib.error.HTTPError(
+            FEED_URL,
+            503,
+            "Service unavailable",
+            {},
+            io.BytesIO(oversized_body),
+        )
+        with patch(
+            "scripts.idea_harvester.urllib.request.urlopen",
+            side_effect=http_error,
+        ):
+            error_result = urllib_transport(FEED_URL, {}, 1.0)
+
+        self.assertEqual(error_result.status, 503)
+        self.assertEqual(len(error_result.body), MAX_RESPONSE_BYTES + 1)
 
     def test_duplicate_feed_entries_and_previous_hashes_are_not_rewritten(self) -> None:
         idea = parse_feed(RSS)[0]

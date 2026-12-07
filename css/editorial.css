@@ -57,6 +57,8 @@ a:focus-visible,
 button:focus-visible,
 select:focus-visible,
 input:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
 [tabindex]:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 0.25rem;
@@ -434,6 +436,70 @@ select {
   margin: 0.75rem 0 0;
   color: var(--muted);
   font-size: 1.05rem;
+}
+
+.citation-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  margin: 0.35rem 0 0.8rem;
+  font-family: var(--mono);
+}
+
+.citation-button {
+  min-height: 2.75rem;
+  padding: 0.15rem 0.1rem;
+  border: 0;
+  border-bottom: 1px solid var(--light-rule);
+  background: transparent;
+  color: var(--accent);
+  font-family: inherit;
+  font-size: 0.76rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.citation-button:hover {
+  border-color: var(--accent);
+  text-decoration-thickness: 0.14em;
+}
+
+.citation-status {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.citation-fallback {
+  flex-basis: 100%;
+  color: var(--ink);
+  font-size: 0.76rem;
+}
+
+.citation-fallback summary {
+  width: fit-content;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.citation-fallback textarea {
+  display: block;
+  width: 100%;
+  min-height: 10rem;
+  margin-top: 0.5rem;
+  padding: 0.6rem;
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  resize: vertical;
 }
 
 .essay-body,

@@ -27,7 +27,7 @@ const postUrl = new URL(
  */
 async function createPage() {
   const html = await readFile(pageUrl, "utf8");
-  const dom = new JSDOM(html);
+  const dom = new JSDOM(html, { url: "https://example.test/" });
   const { document } = dom.window;
   const projectGrid = document.querySelector("[data-project-grid]");
   const projectStatus = document.querySelector("[data-project-status]");
@@ -185,6 +185,70 @@ describe("auditoría DOM y accesibilidad", () => {
       expect(levels[index]).toBeLessThanOrEqual(levels[index - 1] + 1);
     }
     dom.window.close();
+  });
+
+  it("copia una cita BibTeX o expone un campo seleccionable si falla el portapapeles", async () => {
+    const source = `---
+title: "Lógica & datos {computables}"
+date: "2026-12-01"
+category: "Computación & lógica"
+summary: "Una nota técnica."
+slug: "logica-datos"
+---
+
+Contenido del ensayo.
+`;
+    const renderCitation = async (clipboard) => {
+      const dom = new JSDOM("<main><div id='posts'></div><p id='status'></p></main>", {
+        url: "https://example.test/edicion/blog.html",
+      });
+      Object.defineProperty(dom.window.navigator, "clipboard", {
+        configurable: true,
+        value: clipboard,
+      });
+      const container = dom.window.document.querySelector("#posts");
+      const status = dom.window.document.querySelector("#status");
+      await renderPosts(["logica-datos"], container, status, {
+        fetchImpl: async () => ({
+          ok: true,
+          status: 200,
+          text: async () => source,
+        }),
+      });
+      return { dom, container, status };
+    };
+
+    const copied = [];
+    const successful = await renderCitation({
+      writeText: async (text) => copied.push(text),
+    });
+    const button = successful.container.querySelector(".citation-button");
+    expect(button.textContent).toBe("Citar BibTeX");
+    expect(button.children).toHaveLength(0);
+    button.click();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(copied).toHaveLength(1);
+    expect(copied[0]).toContain("@misc{julianidiego-logica-datos-2026,");
+    expect(copied[0]).toContain(
+      "url = {https://example.test/edicion/blog.html?post=logica-datos}",
+    );
+    expect(successful.container.querySelector(".citation-status").textContent)
+      .toBe("Cita BibTeX copiada al portapapeles.");
+    successful.dom.window.close();
+
+    const fallback = await renderCitation({
+      writeText: async () => {
+        throw new Error("clipboard permission denied");
+      },
+    });
+    fallback.container.querySelector(".citation-button").click();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(fallback.container.querySelector(".citation-fallback").hidden).toBe(false);
+    expect(fallback.container.querySelector("textarea").value)
+      .toContain("title = {Lógica \\& datos \\{computables\\}}");
+    expect(fallback.container.querySelector(".citation-status").textContent)
+      .toContain("No se pudo copiar automáticamente.");
+    fallback.dom.window.close();
   });
 
   it("da a cada elemento interactivo un selector focus-visible con outline", async () => {

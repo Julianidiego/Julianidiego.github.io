@@ -29,6 +29,7 @@ FEED_URL = urllib.parse.urljoin(SOURCE_PAGE, "feed/")
 USER_AGENT = "Julianidiego-IdeaHarvester/1.0 (+https://github.com/Julianidiego/Julianidiego.github.io)"
 MAX_EXCERPT_LENGTH = 600
 MAX_RESPONSE_BYTES = 2_000_000
+RESPONSE_READ_CHUNK_BYTES = 64_000
 READING_WORDS_PER_MINUTE = 200
 RETRYABLE_STATUSES = {429, 500, 502, 503, 504}
 STOP_WORDS = {
@@ -272,14 +273,26 @@ def urllib_transport(url: str, headers: Mapping[str, str], timeout: float) -> Ht
             return HttpResponse(
                 status=response.status,
                 headers=dict(response.headers.items()),
-                body=response.read(),
+                body=_read_bounded_body(response.read),
             )
     except urllib.error.HTTPError as error:
         return HttpResponse(
             status=error.code,
             headers=dict(error.headers.items()) if error.headers else {},
-            body=error.read(),
+            body=_read_bounded_body(error.read),
         )
+
+
+def _read_bounded_body(read: Callable[[int], bytes]) -> bytes:
+    """Read at most the configured response limit plus one detection byte."""
+    body = bytearray()
+    while len(body) <= MAX_RESPONSE_BYTES:
+        remaining = MAX_RESPONSE_BYTES + 1 - len(body)
+        chunk = read(min(RESPONSE_READ_CHUNK_BYTES, remaining))
+        if not chunk:
+            break
+        body.extend(chunk)
+    return bytes(body)
 
 
 class IdeaHarvester:

@@ -10,6 +10,7 @@ import {
   observeWebVitals,
   parsePost,
   renderPosts,
+  buildBibTeXCitation,
 } from "../js/content-engine.js";
 
 /**
@@ -247,6 +248,39 @@ test("parsePost rechaza claves duplicadas, campos desconocidos y fechas imposibl
   assert.throws(() => parsePost(unknown), /Campo YAML no permitido/);
   assert.throws(() => parsePost(invalidDate), /fecha válida/);
   assert.throws(() => parsePost(nonString), /Cadena YAML simple ambigua/);
+});
+
+test("buildBibTeXCitation genera BibTeX válido y escapa caracteres especiales", () => {
+  const post = parsePost(
+    VALID_POST.replace(
+      'title: "Artículo: prueba"',
+      'title: "Matrices {A_%} & lógica"',
+    ).replace('category: "Ensayo"', 'category: "Datos & sistemas_2"'),
+  );
+  const citation = buildBibTeXCitation(
+    post,
+    "https://example.test/cuaderno/blog.html?post=articulo-prueba",
+  );
+
+  assert.match(citation, /^@misc\{julianidiego-articulo-prueba-2026,/);
+  assert.match(citation, /author = \{Juliani, Diego Hernán\}/);
+  assert.ok(
+    citation.includes(String.raw`  title = {Matrices \{A\_\%\} \& lógica},`),
+  );
+  assert.match(citation, /month = dec,/);
+  assert.match(
+    citation,
+    /url = \{https:\/\/example\.test\/cuaderno\/blog\.html\?post=articulo-prueba\}/,
+  );
+  assert.match(citation, /note = \{Categoría: Datos \\& sistemas\\_2\}/);
+  assert.throws(
+    () => buildBibTeXCitation(post, "javascript:alert(1)"),
+    /URL HTTP\(S\) válida/,
+  );
+  assert.throws(
+    () => buildBibTeXCitation({ ...post, slug: "../bad" }, "https://example.test/"),
+    /metadatos no válidos/,
+  );
 });
 
 test("loadPost anuncia y rechaza una respuesta de artículo inexistente", async () => {
@@ -626,6 +660,13 @@ class FakeElement {
   }
 
   /**
+   * @param {string} _type
+   * @param {(event: Event) => void} _listener
+   * @returns {void}
+   */
+  addEventListener(_type, _listener) {}
+
+  /**
    * @param {string} name
    * @returns {string | null}
    */
@@ -635,6 +676,10 @@ class FakeElement {
 }
 
 class FakeDocument {
+  constructor() {
+    this.baseURI = "https://example.test/";
+  }
+
   /**
    * @param {string} tagName
    * @returns {FakeElement}

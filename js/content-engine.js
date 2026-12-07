@@ -288,6 +288,73 @@ export function estimateReadingTime(content) {
 }
 
 /**
+ * Builds a BibTeX @misc citation for one validated post.
+ *
+ * @param {Post} post
+ * @param {string} articleUrl
+ * @returns {string}
+ */
+export function buildBibTeXCitation(post, articleUrl) {
+  const dateMatch = /^(\d{4})-(0[1-9]|1[0-2])-\d{2}$/.exec(post.date);
+  if (
+    !dateMatch ||
+    !isValidDate(post.date) ||
+    !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(post.slug) ||
+    typeof post.title !== "string" ||
+    typeof post.category !== "string"
+  ) {
+    throw new Error("No se puede citar el artículo con metadatos no válidos.");
+  }
+  const url = new URL(articleUrl);
+  if (
+    !["https:", "http:"].includes(url.protocol) ||
+    url.username !== "" ||
+    url.password !== ""
+  ) {
+    throw new Error("La cita requiere una URL HTTP(S) válida.");
+  }
+
+  const months = [
+    "jan", "feb", "mar", "apr", "may", "jun",
+    "jul", "aug", "sep", "oct", "nov", "dec",
+  ];
+  const month = months[Number(dateMatch[2]) - 1];
+  return [
+    `@misc{julianidiego-${post.slug}-${dateMatch[1]},`,
+    "  author = {Juliani, Diego Hernán},",
+    `  title = {${escapeBibTeX(post.title)}},`,
+    `  year = {${dateMatch[1]}},`,
+    `  month = ${month},`,
+    "  howpublished = {Portfolio técnico de Julianidiego},",
+    `  url = {${escapeBibTeX(url.href)}},`,
+    `  note = {Categoría: ${escapeBibTeX(post.category)}}`,
+    "}",
+  ].join("\n");
+}
+
+/**
+ * Escapes LaTeX/BibTeX special characters without discarding Unicode text.
+ *
+ * @param {string} value
+ * @returns {string}
+ */
+function escapeBibTeX(value) {
+  const escapedCharacters = {
+    "\\": "\\textbackslash{}",
+    "{": "\\{",
+    "}": "\\}",
+    "%": "\\%",
+    "&": "\\&",
+    "#": "\\#",
+    "_": "\\_",
+    "$": "\\$",
+    "^": "\\textasciicircum{}",
+    "~": "\\textasciitilde{}",
+  };
+  return value.replace(/[\\{}%&#_$^~]/g, (character) => escapedCharacters[character]);
+}
+
+/**
  * Creates an article node without interpreting Markdown as HTML.
  *
  * @param {Post} post
@@ -330,7 +397,8 @@ function renderPost(post, document) {
   const summary = document.createElement("p");
   summary.className = "essay-summary";
   summary.textContent = post.summary;
-  article.append(header, summary);
+  const citationTools = renderCitationTools(post, document);
+  article.append(header, summary, citationTools);
 
   if (post.content !== "") {
     const body = document.createElement("div");
@@ -339,6 +407,70 @@ function renderPost(post, document) {
     article.append(body);
   }
   return article;
+}
+
+/**
+ * Adds a text-only citation button with an accessible manual-copy fallback.
+ *
+ * @param {Post} post
+ * @param {Document} document
+ * @returns {HTMLElement}
+ */
+function renderCitationTools(post, document) {
+  const articleUrl = new URL("blog.html", document.baseURI);
+  articleUrl.searchParams.set("post", post.slug);
+  const citation = buildBibTeXCitation(post, articleUrl.href);
+
+  const tools = document.createElement("div");
+  tools.className = "citation-tools";
+  const button = document.createElement("button");
+  button.className = "citation-button";
+  button.type = "button";
+  button.textContent = "Citar BibTeX";
+  button.setAttribute("aria-label", `Copiar cita BibTeX: ${post.title}`);
+
+  const status = document.createElement("p");
+  status.className = "citation-status";
+  status.setAttribute("aria-live", "polite");
+  status.setAttribute("aria-atomic", "true");
+  status.setAttribute("role", "status");
+
+  const fallback = document.createElement("details");
+  fallback.className = "citation-fallback";
+  fallback.hidden = true;
+  const fallbackSummary = document.createElement("summary");
+  fallbackSummary.textContent = "Copia manualmente";
+  const label = document.createElement("label");
+  label.className = "visually-hidden";
+  label.textContent = `Cita BibTeX de ${post.title}`;
+  const textarea = document.createElement("textarea");
+  textarea.id = `${post.slug}-bibtex`;
+  label.htmlFor = textarea.id;
+  textarea.readOnly = true;
+  textarea.rows = 8;
+  textarea.value = citation;
+  fallback.append(fallbackSummary, label, textarea);
+
+  button.addEventListener("click", async () => {
+    const clipboard = document.defaultView?.navigator.clipboard;
+    try {
+      if (!clipboard || typeof clipboard.writeText !== "function") {
+        throw new Error("La API del portapapeles no está disponible.");
+      }
+      await clipboard.writeText(citation);
+      fallback.hidden = true;
+      status.textContent = "Cita BibTeX copiada al portapapeles.";
+    } catch {
+      fallback.hidden = false;
+      status.textContent =
+        "No se pudo copiar automáticamente. Selecciona la cita para copiarla.";
+      textarea.focus();
+      textarea.select();
+    }
+  });
+
+  tools.append(button, status, fallback);
+  return tools;
 }
 
 /**

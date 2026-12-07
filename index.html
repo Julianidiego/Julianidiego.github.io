@@ -5,15 +5,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta
       name="description"
-      content="Ensayos, proyectos e ideas de Julianidiego."
+      content="Ensayos, proyectos técnicos e ideas de Julianidiego sobre tecnología, sistemas y escritura."
     >
-    <title>Julianidiego — Ensayos y proyectos</title>
-    <link rel="stylesheet" href="css/style.css">
+    <meta name="theme-color" content="#f9f8f6">
+    <title>Ensayos y proyectos — Julianidiego</title>
+    <link rel="stylesheet" href="css/editorial.css">
   </head>
   <body>
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
 
-    <header class="tab-header">
+    <header class="site-header">
+      <div class="site-masthead">
+        <a class="site-name" href="index.html">Julianidiego</a>
+        <p class="site-kicker">Cuaderno de tecnología, sistemas e ideas</p>
+      </div>
       <nav class="site-tabs" aria-label="Secciones del perfil">
         <ul>
           <li><a href="#ensayos" aria-current="page">Ensayos</a></li>
@@ -23,50 +28,34 @@
       </nav>
     </header>
 
-    <main class="profile-layout" id="contenido">
-      <aside class="profile-sidebar" aria-label="Perfil de Julianidiego">
-        <img
-          class="profile-avatar"
-          src="https://github.com/Julianidiego.png?size=520"
-          alt="Avatar de Julianidiego"
-          width="260"
-          height="260"
-          fetchpriority="high"
-        >
-        <h1>Julianidiego</h1>
-        <p class="profile-handle">@Julianidiego</p>
-        <p class="profile-bio">
-          Ensayos sobre tecnología, arquitectura editorial y diseño de
-          interfaces.
-        </p>
-        <dl class="profile-meta">
-          <div>
-            <dt>Perfil</dt>
-            <dd>
-              <a href="https://github.com/Julianidiego">@Julianidiego en GitHub</a>
-            </dd>
-          </div>
-          <div>
-            <dt>Temas</dt>
-            <dd>Tecnología y escritura</dd>
-          </div>
-        </dl>
+    <main class="page-layout" id="contenido">
+      <aside class="page-index" aria-label="Índice de esta página">
+        <p class="eyebrow">Índice</p>
+        <nav aria-label="Índice del contenido">
+          <ol>
+            <li><a href="#manifiesto"><span class="section-index">01</span>Presentación</a></li>
+            <li><a href="#ensayos"><span class="section-index">02</span>Ensayos</a></li>
+            <li><a href="#proyectos"><span class="section-index">03</span>Proyectos</a></li>
+            <li><a href="#sobre-mi"><span class="section-index">04</span>Perfil</a></li>
+          </ol>
+        </nav>
       </aside>
 
       <div class="feed">
-        <section class="profile-intro" aria-labelledby="intro-title">
-          <p class="profile-intro-label">Presentación</p>
-          <h2 id="intro-title">Tecnología, escritura y diseño editorial</h2>
+        <section class="profile-intro" id="manifiesto" aria-labelledby="intro-title">
+          <p class="profile-intro-label">Cuaderno abierto</p>
+          <h1 id="intro-title">Tecnología, sistemas y escritura</h1>
           <p>
-            Este perfil reúne ensayos, proyectos e ideas en proceso sobre
-            tecnología, arquitectura editorial y diseño de interfaces.
+            Un espacio de trabajo para reunir proyectos de software, sistemas de
+            gestión, cartografía y análisis de datos, junto con ensayos sobre la
+            técnica, la lógica y el diseño de información.
           </p>
         </section>
 
         <section id="ensayos" aria-labelledby="essays-title">
           <header class="section-header">
-            <h2 id="essays-title">Ensayos</h2>
-            <p>Notas sobre tecnología, diseño y escritura.</p>
+            <h2 id="essays-title">Ensayos recientes</h2>
+            <p>Notas en torno a tecnología, diseño y escritura.</p>
           </header>
           <p
             class="visually-hidden"
@@ -83,8 +72,8 @@
 
         <section id="proyectos" aria-labelledby="projects-title">
           <header class="section-header">
-            <h2 id="projects-title">Proyectos</h2>
-            <p>Repositorios destacados y las tecnologías que utilizan.</p>
+            <h2 id="projects-title">Proyectos seleccionados</h2>
+            <p>Repositorios técnicos y herramientas en desarrollo.</p>
           </header>
           <ul
             class="project-grid"
@@ -102,14 +91,26 @@
 
         <section id="sobre-mi" aria-labelledby="about-title">
           <header class="section-header">
-            <h2 id="about-title">Sobre mí</h2>
+            <h2 id="about-title">Sobre este cuaderno</h2>
           </header>
           <p>
-            Un espacio para reunir proyectos, ensayos e ideas en proceso.
+            Publico aquí ideas en proceso y proyectos: una bitácora para pensar
+            con cuidado cómo construimos, describimos y usamos sistemas.
           </p>
+          <dl class="profile-meta">
+            <div>
+              <dt>Perfil</dt>
+              <dd><a href="https://github.com/Julianidiego">Julianidiego en GitHub</a></dd>
+            </div>
+            <div>
+              <dt>Temas</dt>
+              <dd>Tecnología, sistemas y escritura</dd>
+            </div>
+          </dl>
         </section>
       </div>
     </main>
+
     <script type="module" src="js/projects-grid.js"></script>
     <script type="module" src="js/content-engine.js"></script>
   </body>

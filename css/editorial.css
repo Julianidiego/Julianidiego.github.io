@@ -20,6 +20,49 @@
   --mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
 }
 
+/* Las variantes se usan solo si el usuario ya las tiene instaladas.
+   La licencia adjunta no permite distribuir ni publicar el archivo de fuente. */
+@font-face {
+  font-family: "Michelangelus";
+  src:
+    local("Michelangelus Regular"),
+    local("Michelangelus-Regular"),
+    local("Michelangelus");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Michelangelus";
+  src:
+    local("Michelangelus Bold"),
+    local("Michelangelus-Bold");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Michelangelus";
+  src:
+    local("Michelangelus Italic"),
+    local("Michelangelus-Italic");
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Michelangelus";
+  src:
+    local("Michelangelus Bold Italic"),
+    local("Michelangelus-BoldItalic");
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -31,7 +74,12 @@ html {
 body {
   min-width: 20rem;
   margin: 0;
-  background: var(--paper);
+  background-color: #252a31;
+  background-image: url("../assets/fondos/FONDO1.jpg");
+  background-position: center top;
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-attachment: fixed;
   color: var(--ink);
   font-size: 1.0625rem;
   line-height: 1.65;
@@ -137,6 +185,16 @@ select {
 .source-note,
 .radar-status {
   font-family: var(--mono);
+}
+
+.site-name,
+.profile-intro h1,
+.section-header h2,
+.rail-section h2,
+.colophon h2,
+.feed article h2,
+.feed article h3 {
+  font-family: "Michelangelus", Georgia, "Times New Roman", serif;
 }
 
 .publication-mark {
@@ -250,6 +308,7 @@ select {
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(15rem, 3fr);
   gap: clamp(1.75rem, 4vw, 3rem);
+  background: var(--paper);
   padding-block: 3rem 4.5rem;
 }
 
@@ -315,7 +374,12 @@ select {
   padding: clamp(1.25rem, 3vw, 2.25rem);
   border-left: 4px solid var(--accent);
   border-bottom: 3px double var(--rule);
-  background: var(--paper-blue);
+  background-color: var(--paper);
+  background-image: url("../assets/fondos/FONDO2.jpg");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-blend-mode: luminosity;
 }
 
 .profile-intro h1 {
@@ -355,6 +419,35 @@ select {
 .feed > section:not(.profile-intro) {
   padding: 2rem 0;
   border-bottom: 3px double var(--rule);
+}
+
+.feed > section:not(.profile-intro):nth-of-type(1) {
+  background-color: var(--paper);
+  background-image: url("../assets/fondos/FONDO3.jpg");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-blend-mode: luminosity;
+}
+
+.feed > section:not(.profile-intro):nth-of-type(2),
+.feed > section:not(.profile-intro):nth-of-type(4) {
+  background-color: var(--paper);
+  background-image: url("../assets/fondos/FONDO2.jpg");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-blend-mode: luminosity;
+}
+
+.feed > section:not(.profile-intro):nth-of-type(3),
+.feed > section:not(.profile-intro):nth-of-type(5) {
+  background-color: var(--paper);
+  background-image: url("../assets/fondos/FONDO4.jpg");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-blend-mode: luminosity;
 }
 
 .section-header {

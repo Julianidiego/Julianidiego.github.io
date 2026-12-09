@@ -73,6 +73,19 @@ async function renderSamplePost(document) {
 }
 
 describe("auditoría DOM y accesibilidad", () => {
+  it("usa las cuatro imágenes suministradas y las variantes Michelangelus", async () => {
+    const stylesheet = await readFile(stylesheetUrl, "utf8");
+
+    for (const imageName of ["FONDO1", "FONDO2", "FONDO3", "FONDO4"]) {
+      expect(stylesheet).toContain(`assets/fondos/${imageName}.jpg`);
+    }
+
+    expect(stylesheet).toContain('local("Michelangelus-Regular")');
+    expect(stylesheet).toContain('local("Michelangelus-Bold")');
+    expect(stylesheet).toContain('local("Michelangelus-Italic")');
+    expect(stylesheet).toContain('local("Michelangelus-BoldItalic")');
+  });
+
   it("mantiene los contrastes de texto en el umbral AAA", async () => {
     const stylesheet = await readFile(stylesheetUrl, "utf8");
     const variables = Object.fromEntries(

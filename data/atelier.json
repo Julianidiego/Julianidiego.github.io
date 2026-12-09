@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "notes": [
+    {
+      "date": "2026-12-09",
+      "text": "Una página también es una secuencia de salas: el ritmo entre sus secciones importa tanto como el contenido."
+    },
+    {
+      "date": "2026-12-08",
+      "text": "El color puede anunciar un cambio de capítulo antes de que aparezca el título."
+    },
+    {
+      "date": "2026-12-07",
+      "text": "Una buena fotografía deja espacio para mirar; el pie de foto aporta contexto, no ruido."
+    }
+  ],
+  "gallery": [
+    {
+      "image": "assets/fondos/FONDO1.jpg",
+      "alt": "Detalle de dos figuras que extienden sus manos sobre un fresco renacentista.",
+      "caption": "Un gesto que atraviesa siglos: detalle de un fresco del Renacimiento."
+    },
+    {
+      "image": "assets/fondos/FONDO2.jpg",
+      "alt": "Primer plano de una escultura de mármol frente a una claraboya.",
+      "caption": "Luz cenital y mármol: el silencio también tiene textura."
+    },
+    {
+      "image": "assets/fondos/FONDO3.jpg",
+      "alt": "Escena mural con numerosas figuras sobre un cielo azul.",
+      "caption": "La composición como arquitectura: una escena mural llena de movimiento."
+    },
+    {
+      "image": "assets/fondos/FONDO4.jpg",
+      "alt": "Perfil de una escultura de mármol con fondo oscuro.",
+      "caption": "Volumen, sombra y una mirada fuera de campo."
+    }
+  ]
+}

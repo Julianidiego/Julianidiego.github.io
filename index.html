@@ -7,7 +7,7 @@
       name="description"
       content="Portfolio de ingeniería de datos y software de Julianidiego: automatización, GIS, análisis y ensayos técnicos."
     >
-    <meta name="theme-color" content="#f9f8f6">
+    <meta name="theme-color" content="#4b1f2c">
     <title>Julianidiego — Ingeniería, datos y sistemas</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="css/editorial.css">
@@ -79,6 +79,29 @@
           <p><a href="blog.html">Ver todos los ensayos y filtrar por tema</a></p>
         </section>
 
+        <section id="notas" aria-labelledby="notes-title">
+          <header class="section-header">
+            <h2 id="notes-title">Notas al margen</h2>
+            <p>Apuntes breves del taller, sin perder el hilo.</p>
+          </header>
+          <p class="content-status" data-notes-status aria-live="polite" aria-atomic="true" role="status"></p>
+          <ol class="short-note-list" data-short-notes aria-busy="true"></ol>
+        </section>
+
+        <section id="galeria" aria-labelledby="gallery-title">
+          <header class="section-header">
+            <h2 id="gallery-title">Archivo visual</h2>
+            <p>Imágenes y referencias que inspiran este espacio.</p>
+          </header>
+          <p class="content-status" data-gallery-status aria-live="polite" aria-atomic="true" role="status"></p>
+          <ul class="gallery-grid" data-gallery-items aria-busy="true"></ul>
+          <p class="gallery-note">
+            Para sumar una imagen propia, añádela en <code>assets/galeria/</code> y
+            registra su ruta, texto alternativo y pie en <code>data/atelier.json</code>.
+            El sitio se publica como contenido estático versionado.
+          </p>
+        </section>
+
         <section id="experiencia" aria-labelledby="experience-title">
           <header class="section-header">
             <h2 id="experience-title">Experiencia y formación</h2>
@@ -147,8 +170,10 @@
             <li><a href="#manifiesto"><span class="section-index">01</span>Perfil</a></li>
             <li><a href="#proyectos"><span class="section-index">02</span>Proyectos</a></li>
             <li><a href="#ensayos"><span class="section-index">03</span>Ensayos</a></li>
-            <li><a href="#experiencia"><span class="section-index">04</span>Experiencia</a></li>
-            <li><a href="#credenciales"><span class="section-index">05</span>Credenciales</a></li>
+            <li><a href="#notas"><span class="section-index">04</span>Notas al margen</a></li>
+            <li><a href="#galeria"><span class="section-index">05</span>Archivo visual</a></li>
+            <li><a href="#experiencia"><span class="section-index">06</span>Experiencia</a></li>
+            <li><a href="#credenciales"><span class="section-index">07</span>Credenciales</a></li>
           </ol>
         </nav>
         <section class="rail-section" aria-labelledby="stack-title">
@@ -178,7 +203,7 @@
         <h2>Una publicación técnica personal</h2>
         <div class="colophon-grid">
           <p>Escritura, curaduría y desarrollo por Julianidiego. Los proyectos describen el alcance conocido; las métricas se publican solo cuando existen mediciones reproducibles.</p>
-          <p>HTML semántico, CSS y JavaScript nativo. Publicación estática en GitHub Pages; los datos editoriales se versionan junto al código y las automatizaciones se prueban antes de publicar.</p>
+          <p>HTML semántico, CSS y JavaScript nativo. Publicación estática en GitHub Pages; ensayos, notas e imágenes se versionan junto al código.</p>
           <p class="colophon-version tabular-numbers">Edición 01 <span>·</span> Actualizado 2026-12-07</p>
         </div>
       </div>
@@ -188,5 +213,6 @@
     <script type="module" src="js/credentials-page.js"></script>
     <script type="module" src="js/projects-grid.js"></script>
     <script type="module" src="js/content-engine.js"></script>
+    <script type="module" src="js/atelier-page.js"></script>
   </body>
 </html>

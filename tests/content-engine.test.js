@@ -182,7 +182,7 @@ test("la portada presenta navegación, experiencia profesional y responsividad",
   assert.match(stylesheet, /\.essay\s*\{[^}]*border-top:\s*1px solid/s);
   assert.match(stylesheet, /\.essay-body > p:first-of-type::first-letter/);
   assert.match(stylesheet, /\.colophon\s*\{[^}]*border-top:\s*3px double/s);
-  assert.match(stylesheet, /--accent:\s*#003366/);
+  assert.match(stylesheet, /--accent:\s*#4b1f2c/);
   assert.match(stylesheet, /@media \(max-width: 54rem\)\s*\{[\s\S]*?\.page-layout\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\)/);
 });
 

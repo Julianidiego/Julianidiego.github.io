@@ -14,6 +14,10 @@ import {
 import { renderPosts } from "../js/content-engine.js";
 import { filterProjectRecords } from "../js/portfolio-page.js";
 import { filterPublicationRecords } from "../js/publication-pages.js";
+import {
+  renderGalleryItems,
+  renderShortNotes,
+} from "../js/atelier-page.js";
 
 const pageUrl = new URL("../index.html", import.meta.url);
 const stylesheetUrl = new URL("../css/editorial.css", import.meta.url);
@@ -265,6 +269,54 @@ describe("auditoría DOM y accesibilidad", () => {
     ).toThrow(/URL de repositorio no válida/);
     expect(projectGrid.textContent).toBe(originalContent);
     expect(() => renderProjects([], projectGrid)).toThrow(/al menos un repositorio/);
+    dom.window.close();
+  });
+
+  it("renderiza notas y galería como texto seguro con alternativas y pies", () => {
+    const dom = new JSDOM(`
+      <ol data-notes></ol>
+      <ul data-gallery></ul>
+      <p data-status></p>
+    `);
+    const { document } = dom.window;
+    const notes = document.querySelector("[data-notes]");
+    const gallery = document.querySelector("[data-gallery]");
+    const status = document.querySelector("[data-status]");
+
+    renderShortNotes(
+      [
+        { date: "2026-12-08", text: "Nota <img src=x>" },
+        { date: "2026-12-09", text: "La última nota." },
+      ],
+      notes,
+      status,
+    );
+    expect(notes.querySelectorAll("li")).toHaveLength(2);
+    expect(notes.querySelector("img")).toBeNull();
+    expect(notes.querySelector("time")?.dateTime).toBe("2026-12-09");
+
+    renderGalleryItems(
+      [
+        {
+          image: "assets/galeria/estudio.jpg",
+          alt: "Estudio de luz",
+          caption: "Una imagen de prueba.",
+        },
+      ],
+      gallery,
+      status,
+    );
+    expect(gallery.querySelector("img")?.getAttribute("alt")).toBe("Estudio de luz");
+    expect(gallery.querySelector("figcaption")?.textContent)
+      .toBe("Una imagen de prueba.");
+    expect(() =>
+      renderGalleryItems(
+        [{ image: "javascript:alert(1)", alt: "Imagen", caption: "Pie" }],
+        gallery,
+        status,
+      ),
+    ).toThrow(/galería no es válida/);
+    expect(gallery.querySelectorAll("li")).toHaveLength(1);
     dom.window.close();
   });
 
